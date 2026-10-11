@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Demande', ~{::main})}">
+<body>
+<main class="mobile">
+  <a class="retour" th:href="@{/agriculteur/demandes}">Toutes les demandes</a>
+
+  <div class="entete-produit">
+    <img th:src="@{${demande.image()}}" alt="">
+    <h1 th:text="${demande.acheteur()} + ' cherche ' + ${demande.quoi()}"></h1>
+  </div>
+
+  <p class="soldee" th:if="${message}" th:text="${message}"></p>
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+  <div class="fiche">
+    <dl>
+      <dt>Quantité</dt>
+      <dd th:text="${demande.quantite()}"></dd>
+      <dt>Prix proposé</dt>
+      <dd><span th:text="${demande.prixUnite()}"></span> <small th:if="${!#strings.endsWith(demande.prixUnite(), 'le kilo')}" th:text="'(' + ${demande.prixVise()} + ' le kilo)'"></small></dd>
+      <dt>Livraison</dt>
+      <dd><span th:text="${demande.lieu()}"></span> <small th:if="${demande.distanceKm() != null}" th:text="${demande.distanceKm()} + ' km de chez toi'"></small></dd>
+      <dt>Quand</dt>
+      <dd th:text="${demande.fenetre()}"></dd>
+      <dt>Qualité</dt>
+      <dd th:text="${demande.besoin().qualiteMinimale().name() == 'A'} ? 'Très belle (A)' : (${demande.besoin().qualiteMinimale().name() == 'B'} ? 'Bonne (B) ou mieux' : 'Correcte (C) ou mieux')"></dd>
+    </dl>
+  </div>
+
+  <section th:if="${maReponse != null}">
+    <h2>Ta réponse</h2>
+    <div class="liste">
+      <div class="ligne">
+        <img class="photo-offre" th:src="@{${maReponse.image()}}" alt="">
+        <span class="corps-ligne">
+          <span class="principal" th:text="${maReponse.quantite()} + ', ' + ${maReponse.prix()}"></span>
+          <span class="secondaire" th:text="${maReponse.reservee()} ? 'Acceptée : la commande est confirmée.' : 'En attente de la décision de ' + ${demande.acheteur()} + '.'"></span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <p class="prochaine" th:if="${reponseRefusee and maReponse == null}" th:text="${demande.acheteur()} + ' n\'a pas retenu ta dernière réponse. Tu peux en envoyer une autre.'"></p>
+
+  <p class="vide" th:if="${maReponse == null and !ouverte}">Cette demande est fermée : l'acheteur a trouvé ce qu'il lui fallait.</p>
+
+  <section th:if="${maReponse == null and ouverte}">
+    <h2>Répondre</h2>
+    <p class="chapeau">Dis combien tu peux fournir et à quel prix. Si l'acheteur accepte, la commande est confirmée tout de suite.</p>
+    <form th:action="@{/agriculteur/demandes/{id}/reponse(id=${demande.besoin().id()})}" method="post" enctype="multipart/form-data" class="formulaire">
+      <th:block th:replace="~{fragments/contenant :: champs(${contenantPropose}, ${poidsPropose}, ${quantiteProposee}, ${prixPropose}, 'Je peux fournir', 'Mon prix pour')}"></th:block>
+      <label>Qualité
+        <select name="qualite">
+          <option th:each="q : ${qualites}" th:value="${q}" th:text="${q.name() == 'A'} ? 'Très belle (A)' : (${q.name() == 'B'} ? 'Bonne (B)' : 'Correcte (C)')" th:selected="${q == demande.besoin().qualiteMinimale()}"></option>
+        </select>
+      </label>
+      <label>Prête le
+        <input type="date" name="disponibleLe" th:value="${dateProposee}" th:attr="min=${aujourdhui},max=${dateMax}">
+      </label>
+      <label>Une photo de la marchandise (facultatif)
+        <input type="file" name="photo" accept="image/jpeg,image/png" capture="environment">
+      </label>
+      <button type="submit" th:text="'Envoyer ma réponse à ' + ${demande.acheteur()}">Envoyer ma réponse</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

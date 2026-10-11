@@ -1,0 +1,34 @@
+services:
+  base:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agricol
+      POSTGRES_USER: ${BASE_UTILISATEUR:-agricol}
+      POSTGRES_PASSWORD: ${BASE_MOTDEPASSE:-agricol}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - donnees-postgres:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BASE_UTILISATEUR:-agricol}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  bus:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_UTILISATEUR:-agricol}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_MOTDEPASSE:-agricol}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  donnees-postgres:

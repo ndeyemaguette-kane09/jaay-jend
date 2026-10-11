@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="champs(choisi, poids, quantite, prix, libelleQuantite, debutPrix)">
+  <div class="deux-champs">
+    <label><span th:text="${libelleQuantite}">Combien ?</span>
+      <input type="number" name="quantite" step="any" min="0" inputmode="decimal" th:value="${quantite}" required>
+    </label>
+    <label>En
+      <select name="contenant" data-contenant>
+        <option th:each="c : ${contenants}" th:value="${c}" th:text="${#strings.capitalize(c.pluriel())}"
+                th:selected="${c == choisi}"
+                th:attr="data-fixe=${c.poidsAPreciser()} ? 'non' : 'oui',data-singulier=${c.singulier()},data-indefini=${c.indefini()}"></option>
+      </select>
+    </label>
+  </div>
+  <label data-poids><span data-libelle-poids>Poids d'un contenant, en kilos</span>
+    <input type="number" name="poidsContenant" step="any" min="0" inputmode="decimal" th:value="${poids}">
+    <span class="aide">Un sac peut faire 25, 50 ou 100 kilos : mets le poids réel.</span>
+  </label>
+  <label><span data-libelle-prix th:attr="data-debut=${debutPrix}" th:text="${debutPrix} + ' par contenant, en francs'"></span>
+    <input type="number" name="prix" step="any" min="0" inputmode="numeric" th:value="${prix}" required>
+  </label>
+</th:block>
+</body>
+</html>

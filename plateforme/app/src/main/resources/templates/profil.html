@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Mon profil', ~{::main})}">
+<body>
+<main>
+  <h1>Mon profil</h1>
+  <p class="soldee" th:if="${message}" th:text="${message}"></p>
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+  <form class="portrait" th:action="@{/profil/photo}" method="post" enctype="multipart/form-data">
+    <img th:if="${acteur.photo() != null}" th:src="@{/photos/acteurs/{id}(id=${acteur.id()})}" alt="Ma photo">
+    <span th:if="${acteur.photo() == null}" class="portrait-vide" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(acteur.nom(), 0, 1))}"></span>
+    <div>
+      <label>Ma photo
+        <input type="file" name="photo" accept="image/jpeg,image/png" required>
+      </label>
+      <button type="submit" class="discret">Enregistrer la photo</button>
+      <span class="aide">Les autres te reconnaissent plus facilement et te font plus confiance.</span>
+    </div>
+  </form>
+
+  <section th:unless="${chiffres.isEmpty()}">
+    <div class="chiffres">
+      <div class="chiffre" th:each="c : ${chiffres}">
+        <span class="valeur" th:text="${c.valeur()}"></span>
+        <span class="libelle" th:text="${c.libelle()}"></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mes informations</h2>
+    <form th:action="@{/profil}" method="post" class="formulaire">
+      <label>Nom
+        <input type="text" name="nom" th:value="${acteur.nom()}" maxlength="120" required>
+      </label>
+      <label>Zone
+        <select name="zone">
+          <option th:each="l : ${lieux}" th:value="${l}" th:text="${l.libelle()}"
+                  th:selected="${l.libelle() == acteur.zone()}"></option>
+        </select>
+      </label>
+      <label>Téléphone
+        <input type="text" th:value="${acteur.telephone().format()}" readonly>
+        <span class="aide">C'est ton identifiant de connexion. Pour le changer, contacte l'équipe.</span>
+      </label>
+      <button type="submit">Enregistrer</button>
+    </form>
+  </section>
+
+  <section th:if="${profil != null}">
+    <h2>Mon véhicule et ma disponibilité</h2>
+    <form th:action="@{/profil/transporteur}" method="post" class="formulaire">
+      <label>Type de véhicule
+        <input type="text" name="vehicule" th:value="${profil.vehicule()}" maxlength="80"
+               placeholder="Camionnette, camion, charrette...">
+      </label>
+      <label>Capacité (kg)
+        <input type="number" name="capacite" min="1" th:value="${profil.capaciteKg()}">
+      </label>
+      <fieldset class="zones">
+        <legend>Zones où je livre</legend>
+        <label class="case" th:each="l : ${lieux}">
+          <input type="checkbox" name="zones" th:value="${l.libelle()}"
+                 th:checked="${zonesChoisies.contains(l.libelle())}">
+          <span th:text="${l.libelle()}"></span>
+        </label>
+      </fieldset>
+      <label class="case">
+        <input type="checkbox" name="disponible" value="true" th:checked="${profil.disponible()}">
+        Je suis disponible pour de nouvelles livraisons
+      </label>
+      <button type="submit">Enregistrer</button>
+      <span class="aide">Quand tu es indisponible, on ne te propose aucune livraison.</span>
+    </form>
+  </section>
+
+  <section>
+    <h2>Mot de passe</h2>
+    <form th:action="@{/profil/mot-de-passe}" method="post" class="formulaire">
+      <label>Mot de passe actuel
+        <input type="password" name="ancien" autocomplete="current-password" required>
+      </label>
+      <label>Nouveau mot de passe
+        <input type="password" name="nouveau" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label>Confirmer le nouveau mot de passe
+        <input type="password" name="confirmation" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button type="submit">Changer le mot de passe</button>
+    </form>
+  </section>
+
+  <form th:action="@{/deconnexion}" method="post" class="action">
+    <button type="submit" class="discret">Se déconnecter</button>
+  </form>
+</main>
+</body>
+</html>

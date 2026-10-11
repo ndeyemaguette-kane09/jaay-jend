@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Producteurs compatibles', ~{::main})}">
+<body>
+<main class="mobile">
+  <a class="retour" th:href="@{/}">Accueil</a>
+  <div class="entete-produit">
+    <img th:src="@{${@images.produit(besoin.filiere())}}" alt="">
+    <h1 th:text="'Je cherche ' + ${@format.quantite(besoin)} + ' de ' + ${besoin.filiere().libelle()}"></h1>
+  </div>
+  <p class="chapeau" th:text="${@format.prix(besoin)} + ', livraison à ' + ${besoin.lieuLivraison().nom()} + ', du ' + ${@format.date(besoin.debutFenetre())} + ' au ' + ${@format.date(besoin.finFenetre())} + '.'"></p>
+
+  <p class="soldee" th:if="${message}" th:text="${message}"></p>
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+  <section th:unless="${reponses.isEmpty()}">
+    <h2>Ils ont répondu à ta demande</h2>
+    <p class="chapeau">Chaque agriculteur s'engage sur sa quantité et son prix. Si tu acceptes, la commande est confirmée tout de suite.</p>
+    <article class="reponse" th:each="r : ${reponses}">
+      <img class="photo-reponse" th:src="@{${r.image()}}" alt="" th:classappend="${r.photoReelle()} ? 'photo' : 'illustration'">
+      <div class="corps-reponse">
+        <p class="qui-reponse">
+          <img class="avatar-mini" th:if="${r.photoProducteur() != null}" th:src="@{${r.photoProducteur()}}" alt="">
+          <span><strong th:text="${r.producteur()}"></strong><span th:text="', ' + ${r.offre().lieuEnlevement().nom()}"></span></span>
+        </p>
+        <p class="quoi-reponse" th:text="${r.quantite()}"></p>
+        <p th:text="${r.prix()} + ' (' + ${r.prixParKg()} + '), ' + ${r.disponibilite()} + '.'"></p>
+        <p class="aide" th:text="'Fiabilité : ' + ${r.fiabilite()} + ' sur 100'"></p>
+      </div>
+      <div class="boutons-reponse">
+        <form th:action="@{/besoins/{id}/reponses/{ref}/accepter(id=${besoin.id()},ref=${r.offre().reference()})}" method="post">
+          <button type="submit">J'accepte</button>
+        </form>
+        <form th:action="@{/besoins/{id}/reponses/{ref}/refuser(id=${besoin.id()},ref=${r.offre().reference()})}" method="post">
+          <button type="submit" class="discret">Non merci</button>
+        </form>
+      </div>
+    </article>
+  </section>
+
+  <section th:if="${!propositions.isEmpty()}">
+    <h2>Mes propositions</h2>
+    <div class="liste">
+      <div class="ligne" th:each="p : ${propositions}">
+        <span class="corps-ligne">
+          <span class="principal" th:text="${@format.kg(p.quantite())} + ' pour ' + ${@format.fcfa(p.montant())}"></span>
+          <span class="secondaire" th:text="'Code ' + ${p.code()}"></span>
+        </span>
+        <span class="etat" th:classappend="${p.statut().name() == 'ENVOYEE'} ? 'attente'" th:text="${p.statut().libelle()}"></span>
+      </div>
+    </div>
+  </section>
+
+  <h2>D'autres agriculteurs qui en vendent</h2>
+  <p class="chapeau">Du plus adapté au moins adapté à ta demande. Choisis-en un pour lui faire une proposition.</p>
+  <div th:hx-get="@{/besoins/{id}/correspondances(id=${besoin.id()})}"
+       hx-trigger="every 20s" hx-swap="outerHTML">
+    <div th:replace="~{fragments/correspondances :: liste}"></div>
+  </div>
+</main>
+</body>
+</html>

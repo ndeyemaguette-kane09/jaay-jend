@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Supervision', ~{::main})}">
+<body>
+<main>
+  <h1>Supervision</h1>
+  <p class="chapeau">Tu confies les commandes aux transporteurs et tu tranches les litiges. Le détail complet d'une commande, avec prix et preuves, ne s'ouvre qu'en cas de contestation.</p>
+
+  <p class="prochaine" th:if="${inscriptionsEnAttente > 0}">
+    <strong th:text="${inscriptionsEnAttente} + (${inscriptionsEnAttente > 1} ? ' inscriptions attendent' : ' inscription attend')"></strong>
+    ta validation. <a th:href="@{/admin/inscriptions}">Les voir</a>
+  </p>
+
+  <section>
+    <h2>Commandes à répartir</h2>
+    <p class="vide" th:if="${aRepartir.isEmpty()}">Toutes les commandes confirmées ont un transporteur.</p>
+    <div class="tableau" th:unless="${aRepartir.isEmpty()}">
+      <table>
+        <thead><tr><th>Commande</th><th>Enlèvement</th><th>Livraison</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${aRepartir}">
+            <td><strong th:text="${v.titre()}"></strong><br><span class="aide" th:text="'réf. ' + ${v.commande().reference()}"></span></td>
+            <td th:text="${v.lieuEnlevement() + ' (' + v.producteur() + ')'}"></td>
+            <td th:text="${v.lieuLivraison() + ' (' + v.acheteur() + ')'}"></td>
+            <td><a class="bouton" th:href="@{/commandes/{id}(id=${v.commande().id()})}">Choisir un transporteur</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Litiges à arbitrer</h2>
+    <p class="vide" th:if="${litiges.isEmpty()}">Aucun litige en cours.</p>
+    <div class="tableau" th:unless="${litiges.isEmpty()}">
+      <table>
+        <thead><tr><th>Commande</th><th>Producteur</th><th>Acheteur</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${litiges}">
+            <td><strong th:text="${v.titre()}"></strong><br><span class="aide" th:text="'réf. ' + ${v.commande().reference()}"></span></td>
+            <td th:text="${v.producteur()}"></td>
+            <td th:text="${v.acheteur()}"></td>
+            <td><a class="bouton" th:href="@{/commandes/{id}(id=${v.commande().id()})}">Examiner le dossier</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section th:unless="${enTransport.isEmpty()}">
+    <h2>Transports en cours</h2>
+    <div class="tableau">
+      <table>
+        <thead><tr><th>Commande</th><th>Transporteur</th><th>Livraison</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${enTransport}">
+            <td><strong th:text="${v.titre()}"></strong><br><span class="aide" th:text="'réf. ' + ${v.commande().reference()}"></span></td>
+            <td th:text="${v.transporteur()}"></td>
+            <td th:text="${v.lieuLivraison()}"></td>
+            <td><a th:href="@{/commandes/{id}(id=${v.commande().id()})}">Changer de transporteur</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Toutes les commandes</h2>
+    <p class="vide" th:if="${toutes.isEmpty()}">Aucune commande pour le moment.</p>
+    <div class="tableau" th:unless="${toutes.isEmpty()}">
+      <table>
+        <thead><tr><th>Commande</th><th>Producteur</th><th>Acheteur</th><th>Transporteur</th><th>État</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${toutes}">
+            <td><strong th:text="${v.titre()}"></strong><br><span class="aide" th:text="'réf. ' + ${v.commande().reference()}"></span></td>
+            <td th:text="${v.producteur()}"></td>
+            <td th:text="${v.acheteur()}"></td>
+            <td th:text="${v.transporteur() != null} ? ${v.transporteur()} : '-'"></td>
+            <td><span class="etat" th:classappend="'statut-' + ${v.commande().statut().name().toLowerCase()}" th:text="${v.commande().statut().libelle()}"></span></td>
+            <td><a th:href="@{/commandes/{id}(id=${v.commande().id()})}">Ouvrir</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Comptes</h2>
+    <p><span th:text="${nbComptes}"></span> comptes enregistrés. <a th:href="@{/acteurs}">Gérer les comptes et les rôles</a></p>
+  </section>
+</main>
+</body>
+</html>

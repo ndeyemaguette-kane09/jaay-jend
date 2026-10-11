@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Accueil', ~{::main})}">
+<body>
+<main class="mobile">
+  <div class="salut">
+    <span class="date" th:text="${aujourdhui} + ', ' + ${zone}"></span>
+    <h1 th:text="'Bonjour ' + ${prenom}">Bonjour</h1>
+  </div>
+
+  <p class="soldee" th:if="${message}" th:text="${message}"></p>
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+  <section th:each="p : ${propositions}" class="proposition">
+    <img class="photo-proposition" th:src="@{${p.image()}}" alt="">
+    <div>
+      <p class="qui"><strong th:text="${p.acheteur()}"></strong> veut t'acheter, <span th:text="${p.depuis()}"></span></p>
+      <p class="quoi" th:text="${p.quoi()}"></p>
+      <p class="combien" th:text="${p.prixParKg()} + ' le kilo. Tu touches ' + ${p.montant()} + '.'"></p>
+      <p class="ou" th:text="'Livraison à ' + ${p.lieuLivraison()} + ', ' + ${p.fenetre()} + '.'"></p>
+    </div>
+    <div class="boutons">
+      <form th:action="@{/agriculteur/propositions/{code}/reponse(code=${p.code()})}" method="post">
+        <input type="hidden" name="decision" value="ACCEPTEE">
+        <button type="submit">J'accepte</button>
+      </form>
+      <form th:action="@{/agriculteur/propositions/{code}/reponse(code=${p.code()})}" method="post">
+        <input type="hidden" name="decision" value="REFUSEE">
+        <button type="submit" class="discret">Non merci</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="mode-emploi-pas" th:if="${debutant and propositions.isEmpty()}">
+    <h2>Comment ça marche</h2>
+    <ol class="pas">
+      <li>Tu publies ta récolte, même si elle n'est pas encore prête.</li>
+      <li>Un acheteur te propose un prix, ou tu réponds à sa demande.</li>
+      <li>Un transporteur vient chercher la marchandise. Tu es payé quand l'acheteur l'a reçue.</li>
+    </ol>
+  </section>
+
+  <div class="titre-section">
+    <h2>Ce que je vends</h2>
+    <a th:href="@{/agriculteur/vendre}">Publier une récolte</a>
+  </div>
+  <p class="vide" th:if="${offres.isEmpty()}">Rien en vente pour l'instant.</p>
+  <div class="vitrine" th:unless="${offres.isEmpty()}">
+    <article class="produit-vitrine" th:each="o : ${offres}">
+      <img th:src="@{${o.image()}}" alt="" th:classappend="${o.offre().photo() != null} ? 'photo' : 'illustration'">
+      <div class="texte-vitrine">
+        <span class="nom-vitrine" th:text="${#strings.capitalize(o.produit())}"></span>
+        <span th:text="${o.quantite()}"></span>
+        <span th:text="${o.prix()}"></span>
+        <span class="etat-vitrine" th:text="${o.pourAcheteur() != null} ? 'Réponse à ' + ${o.pourAcheteur()} : ${o.etat()}"></span>
+      </div>
+    </article>
+  </div>
+
+  <div class="titre-section">
+    <h2>Les acheteurs cherchent</h2>
+    <a th:href="@{/agriculteur/demandes}" th:if="${demandesOuvertes > 0}" th:text="'Tout voir (' + ${demandesOuvertes} + ')'"></a>
+  </div>
+  <p class="vide" th:if="${quelquesDemandes.isEmpty()}">Aucune demande ouverte en ce moment.</p>
+  <div class="liste" th:unless="${quelquesDemandes.isEmpty()}">
+    <a class="ligne" th:each="d : ${quelquesDemandes}" th:href="@{/agriculteur/demandes/{id}(id=${d.besoin().id()})}">
+      <img class="photo-offre illustration" th:src="@{${d.image()}}" alt="">
+      <span class="corps-ligne">
+        <span class="principal" th:text="${#strings.capitalize(d.quoi())}"></span>
+        <span class="secondaire" th:text="${d.acheteur()} + ', à ' + ${d.lieu()}"></span>
+      </span>
+      <span class="corps-ligne a-droite">
+        <span class="principal" th:text="${d.prixVise()}"></span>
+        <span class="secondaire">le kilo</span>
+      </span>
+    </a>
+  </div>
+
+  <section class="ardoise">
+    <h2>Prix du jour sur Jaay-Jënd</h2>
+    <p class="vide" th:if="${prixDuJour.isEmpty()}">Aucune offre en ligne aujourd'hui.</p>
+    <ul th:unless="${prixDuJour.isEmpty()}">
+      <li th:each="x : ${prixDuJour}">
+        <div class="ligne-prix">
+          <span class="nom" th:text="${x.produit()}"></span>
+          <span class="points" aria-hidden="true"></span>
+          <span class="montant"><span th:text="${x.prixMoyen()}"></span><small> le kilo</small></span>
+        </div>
+        <div class="sous-ligne">
+          <span th:text="'moyenne de ' + ${x.nombreOffres()} + (${x.nombreOffres() > 1} ? ' offres' : ' offre')"></span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <div class="chiffres-ligne">
+    <div>
+      <span class="libelle">Gagné ce mois-ci</span>
+      <span class="valeur" th:text="${gagneCeMois}"></span>
+      <a class="note" th:href="@{/agriculteur/commandes}" th:text="${commandesEnCours} + (${commandesEnCours > 1} ? ' commandes en cours' : ' commande en cours')"></a>
+    </div>
+    <div>
+      <span class="libelle">Ma fiabilité</span>
+      <span class="valeur" th:text="${fiabilite} + ' sur 100'"></span>
+      <span class="note">Elle monte quand tu livres ce que tu as annoncé.</span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

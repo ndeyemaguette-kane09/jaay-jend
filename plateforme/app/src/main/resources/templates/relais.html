@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Appels et producteurs', ~{::main})}">
+<body>
+<main>
+  <h1>Appels et producteurs</h1>
+
+  <p class="soldee" th:if="${message}" th:text="${message}"></p>
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+  <section>
+    <h2>Appels à passer</h2>
+    <p class="vide" th:if="${appels.isEmpty()}">Aucun appel en attente. Quand un acheteur propose une commande à un producteur joint par téléphone, elle apparaît ici.</p>
+    <div class="etals" th:unless="${appels.isEmpty()}">
+      <article class="etal" th:each="a : ${appels}">
+        <header>
+          <strong th:text="${a.producteur()}"></strong>
+          <span class="lieu" th:text="${a.tache().quand()}"></span>
+        </header>
+        <p class="prix"><a th:href="'tel:' + ${a.telephone()}" th:text="${a.telephone()}"></a></p>
+        <p th:text="${a.tache().message()}"></p>
+
+        <form th:if="${a.tache().codeProposition() != null}"
+              th:action="@{/relais/appels/{id}/reponse(id=${a.tache().id()})}" method="post" class="appel">
+          <label class="case"><input type="checkbox" name="lu" value="true"> J'ai lu la proposition au producteur</label>
+          <input type="text" name="note" maxlength="240" placeholder="Note (facultatif)">
+          <div class="boutons">
+            <button type="submit" name="decision" value="ACCEPTEE">Il accepte</button>
+            <button type="submit" name="decision" value="REFUSEE" class="secondaire">Il refuse</button>
+          </div>
+        </form>
+
+        <form th:if="${a.tache().codeProposition() == null}"
+              th:action="@{/relais/appels/{id}/fait(id=${a.tache().id()})}" method="post" class="appel">
+          <input type="text" name="note" maxlength="240" placeholder="Note (facultatif)">
+          <div class="boutons"><button type="submit">Appel passé</button></div>
+        </form>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Demandes d'achat ouvertes</h2>
+    <p class="vide" th:if="${demandes.isEmpty()}">Aucune demande d'achat ouverte pour le moment.</p>
+    <div class="tableau" th:unless="${demandes.isEmpty()}">
+      <table>
+        <thead><tr><th>Code</th><th>Produit</th><th>Quantité</th><th>Prix visé</th><th>Livraison</th><th>Période</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${demandes}">
+            <td th:text="${d.code()}"></td>
+            <td th:text="${d.filiere().libelle()}"></td>
+            <td th:text="${d.quantite()}"></td>
+            <td th:text="${d.prixCibleParKg() + ' par kg'}"></td>
+            <td th:text="${d.lieuLivraison().nom()}"></td>
+            <td th:text="'du ' + ${d.debutFenetre()} + ' au ' + ${d.finFenetre()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Producteurs</h2>
+    <p class="vide" th:if="${producteurs.isEmpty()}">Aucun producteur enregistré.</p>
+    <div class="tableau" th:unless="${producteurs.isEmpty()}">
+      <table>
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Zone</th><th>Contact</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${producteurs}">
+            <td th:text="${p.nom()}"></td>
+            <td th:text="${p.telephone().format()}"></td>
+            <td th:text="${p.zone()}"></td>
+            <td>
+              <form th:action="@{/relais/producteurs/{id}/canal(id=${p.id()})}" method="post" class="en-ligne">
+                <select name="canal" data-envoi-auto aria-label="Canal de contact">
+                  <option th:each="c : ${canaux}" th:value="${c}" th:text="${c.libelle()}"
+                          th:selected="${c == p.canalContact()}"></option>
+                </select>
+              </form>
+            </td>
+            <td><a th:href="@{/relais/producteurs/{id}/offre(id=${p.id()})}">Saisir une offre</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Enregistrer un producteur</h2>
+    <form th:action="@{/relais/producteurs}" method="post" class="formulaire">
+      <label>Nom
+        <input type="text" name="nom" required>
+      </label>
+      <label>Téléphone
+        <input type="tel" name="telephone" placeholder="77 123 45 67" required>
+      </label>
+      <label>Zone
+        <select name="zone">
+          <option th:each="l : ${lieux}" th:value="${l}" th:text="${l.libelle()}"></option>
+        </select>
+      </label>
+      <label>Comment le joindre
+        <select name="canal">
+          <option th:each="c : ${canaux}" th:value="${c}" th:text="${c.libelle()}"></option>
+        </select>
+        <span class="aide">Choisis « Appel téléphonique » s'il ne lit pas les SMS.</span>
+      </label>
+      <button type="submit">Enregistrer</button>
+    </form>
+  </section>
+
+  <section th:unless="${recents.isEmpty()}">
+    <h2>Derniers appels traités</h2>
+    <div class="tableau">
+      <table>
+        <thead><tr><th>Producteur</th><th>Résultat</th><th>Note</th><th>Traité</th></tr></thead>
+        <tbody>
+          <tr th:each="a : ${recents}">
+            <td th:text="${a.producteur()}"></td>
+            <td th:text="${a.tache().decision() == 'ACCEPTEE'} ? 'A accepté' : (${a.tache().decision() == 'REFUSEE'} ? 'A refusé' : 'Appel passé')"></td>
+            <td th:text="${a.tache().note() != null} ? ${a.tache().note()} : '-'"></td>
+            <td th:text="${a.tache().quandTraitee() + ' par ' + a.agent()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

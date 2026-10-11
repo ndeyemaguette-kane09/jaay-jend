@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Mes livraisons', ~{::main})}">
+<body>
+<main class="mobile">
+  <h1>Mes livraisons</h1>
+  <p class="chapeau"
+     th:text="${aLivrer.isEmpty()} ? 'Rien à livrer pour le moment.' : (${aLivrer.size()} + (${aLivrer.size() > 1} ? ' livraisons à effectuer.' : ' livraison à effectuer.'))"></p>
+
+  <section>
+    <p class="vide" th:if="${aLivrer.isEmpty()}">
+      Quand l'équipe te confie une livraison, elle arrive ici et tu reçois un SMS.
+    </p>
+    <div class="etals" th:unless="${aLivrer.isEmpty()}">
+      <article class="etal" th:each="l : ${aLivrer}">
+        <header>
+          <span class="produit" th:text="${l.produit()}"></span>
+          <span class="reference" th:text="${l.commande().reference()}"></span>
+        </header>
+        <p class="quantite" th:text="${l.commande().quantite()}"></p>
+        <p class="prix" th:text="'À enlever chez ' + ${l.producteur()} + ', ' + ${l.lieuEnlevement()}"></p>
+        <p class="prix" th:text="'À livrer à ' + ${l.acheteur()} + ', ' + ${l.lieuLivraison()}"></p>
+        <p class="fenetre" th:text="'Livraison souhaitée du ' + ${l.fenetreDebut()} + ' au ' + ${l.fenetreFin()}"></p>
+        <a class="bouton grand" th:href="@{/livraisons/{id}(id=${l.commande().id()})}">Ouvrir la livraison</a>
+      </article>
+    </div>
+  </section>
+
+  <section th:unless="${livrees.isEmpty()}">
+    <h2>Déjà livrées</h2>
+    <div class="tableau">
+      <table>
+        <thead><tr><th>Référence</th><th>Produit et quantité</th><th>Livré à</th><th>Livrée le</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${livrees}">
+            <td class="mono" th:text="${l.commande().reference()}"></td>
+            <td th:text="${l.titre()}"></td>
+            <td th:text="${l.acheteur() + ', ' + l.lieuLivraison()}"></td>
+            <td th:text="${l.livreeLe()}"></td>
+            <td><a th:href="@{/livraisons/{id}(id=${l.commande().id()})}">Voir le détail</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

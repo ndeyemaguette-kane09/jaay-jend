@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Commande', ~{::main})}">
+<body>
+<main class="mobile">
+  <a class="retour" th:href="${admin} ? @{/admin} : @{/commandes}" th:text="${admin} ? 'Supervision' : 'Mes commandes'"></a>
+  <h1 th:text="${vue.titre()}"></h1>
+  <p class="chapeau">
+    De <strong th:text="${vue.producteur()}"></strong> pour <strong th:text="${vue.acheteur()}"></strong>,
+    livraison à <span th:text="${vue.lieuLivraison()}"></span>.
+    <span th:if="${detailComplet}">Prix convenu : <span th:text="${@format.fcfa(commande.prixParKg())}"></span> le kilo, soit
+      <strong th:text="${@format.fcfa(commande.montantInitial())}"></strong>.</span>
+  </p>
+
+  <p class="erreur" th:if="${messageErreur}" th:text="${messageErreur}"></p>
+
+  <p class="erreur" th:if="${commande.statut().name() == 'ANNULEE'}"
+     th:text="'Commande annulée' + (${commande.motifAnnulation() != null} ? ' : ' + ${commande.motifAnnulation()} : '.')"></p>
+
+  <ol class="suivi" th:unless="${commande.statut().name() == 'ANNULEE'}">
+    <li th:each="p : ${suivi}" th:class="${p.etat()}">
+      <strong th:text="${p.titre()}"></strong>
+      <span th:text="${p.detail()}"></span>
+    </li>
+  </ol>
+
+  <form th:if="${admin and commande.statut().name() == 'CONFIRMEE'}"
+        th:action="@{/commandes/{id}/transport(id=${commande.id()})}" method="post" class="formulaire">
+    <label>Transporteur
+      <select name="transporteur" required>
+        <option th:each="t : ${transporteurs}" th:value="${t.id()}" th:text="${t.libelle()}"></option>
+      </select>
+    </label>
+    <button type="submit">Confier la livraison</button>
+    <span class="aide" th:if="${transporteurs.isEmpty()}">Aucun transporteur disponible. Crée un compte transporteur dans Comptes, ou vérifie qu'ils se sont mis disponibles.</span>
+  </form>
+
+  <form th:if="${admin and commande.statut().name() == 'TRANSPORT_AFFECTE'}"
+        th:action="@{/commandes/{id}/transport(id=${commande.id()})}" method="post" class="formulaire">
+    <label>Changer de transporteur
+      <select name="transporteur" required>
+        <option th:each="t : ${transporteurs}" th:value="${t.id()}" th:text="${t.libelle()}"></option>
+      </select>
+    </label>
+    <button type="submit" class="secondaire">Confier à quelqu'un d'autre</button>
+    <span class="aide">Possible tant que la livraison n'est pas faite. L'ancien transporteur est prévenu par SMS.</span>
+  </form>
+
+  <form th:if="${!admin and commande.statut().name() == 'LIVREE'}"
+        th:action="@{/commandes/{id}/reception(id=${commande.id()})}" method="post" class="formulaire">
+    <div class="deux-champs">
+      <label>Poids en bon état (kg)
+        <input type="number" step="0.001" name="poidsConforme" th:value="${commande.quantite().valeur()}" required>
+      </label>
+      <label>Poids abîmé (kg)
+        <input type="number" step="0.001" name="poidsRebute" value="0" required>
+      </label>
+    </div>
+    <button type="submit">J'ai reçu la marchandise</button>
+    <span class="aide">Tu paies au prorata du poids en bon état.</span>
+  </form>
+
+  <form th:if="${!admin and commande.statut().name() == 'RECEPTION_CONSTATEE'}"
+        th:action="@{/commandes/{id}/contestation(id=${commande.id()})}" method="post" class="formulaire">
+    <label>Un problème avec la livraison ?
+      <input type="text" name="motif" placeholder="Explique ce qui ne va pas" required>
+    </label>
+    <button type="submit" class="secondaire">Contester</button>
+  </form>
+
+  <form th:if="${admin and commande.statut().name() == 'CONTESTEE'}"
+        th:action="@{/commandes/{id}/arbitrage(id=${commande.id()})}" method="post" class="formulaire">
+    <div class="deux-champs">
+      <label>Poids en bon état retenu (kg)
+        <input type="number" step="0.001" name="poidsConforme" required>
+      </label>
+      <label>Poids abîmé retenu (kg)
+        <input type="number" step="0.001" name="poidsRebute" value="0" required>
+      </label>
+    </div>
+    <label>Ta décision, en une phrase
+      <input type="text" name="motif" required>
+    </label>
+    <button type="submit">Trancher et terminer</button>
+  </form>
+
+  <section class="fiche">
+    <h2>Les détails</h2>
+    <dl>
+      <dt>Agriculteur</dt><dd th:text="${vue.producteur()}"></dd>
+      <dt>Acheteur</dt><dd th:text="${vue.acheteur()}"></dd>
+      <dt>Départ</dt><dd th:text="${vue.lieuEnlevement()}"></dd>
+      <dt>Arrivée</dt><dd th:text="${vue.lieuLivraison()}"></dd>
+      <dt>Transporteur</dt><dd th:text="${vue.transporteur() != null} ? ${vue.transporteur()} : 'Pas encore choisi'"></dd>
+      <dt>Référence</dt><dd th:text="${commande.reference()}"></dd>
+      <th:block th:if="${detailComplet and commande.poidsConforme() != null}">
+        <dt>Reçu en bon état</dt><dd th:text="${commande.poidsConforme()}"></dd>
+        <dt>Abîmé</dt><dd th:text="${commande.poidsRebute()}"></dd>
+        <dt>Montant dû</dt><dd th:text="${@format.fcfa(commande.montantDu())}"></dd>
+      </th:block>
+      <th:block th:if="${commande.motifContestation() != null}">
+        <dt>Contestation</dt><dd th:text="${commande.motifContestation()}"></dd>
+      </th:block>
+      <th:block th:if="${commande.motifArbitrage() != null}">
+        <dt>Décision</dt><dd th:text="${commande.motifArbitrage()}"></dd>
+      </th:block>
+    </dl>
+  </section>
+
+  <section th:if="${!preuves.isEmpty()}">
+    <h2>Preuves de livraison</h2>
+    <p class="aide" th:if="${livreeLe != null}" th:text="'Déposées le ' + ${livreeLe} + '.'"></p>
+    <div class="preuves">
+      <a th:each="p : ${preuves}" th:if="${p.nature().name() == 'PHOTO'}"
+         th:href="@{/commandes/{id}/preuves/{preuve}(id=${commande.id()},preuve=${p.id()})}"
+         target="_blank" rel="noopener">
+        <img th:src="@{/commandes/{id}/preuves/{preuve}(id=${commande.id()},preuve=${p.id()})}"
+             alt="Photo de la livraison">
+      </a>
+    </div>
+    <figure class="signature-vue" th:each="p : ${preuves}" th:if="${p.nature().name() == 'SIGNATURE'}">
+      <img th:src="@{/commandes/{id}/preuves/{preuve}(id=${commande.id()},preuve=${p.id()})}"
+           alt="Signature du réceptionnaire">
+      <figcaption>Signé par <strong th:text="${p.libelle()}"></strong></figcaption>
+    </figure>
+  </section>
+
+  <section th:if="${admin and detailComplet and consultations != null}">
+    <h2>Qui a ouvert ce dossier</h2>
+    <p class="aide">Le dossier complet n'est ouvert à l'équipe que parce qu'il est contesté. Chaque ouverture est notée.</p>
+    <ul class="consultations">
+      <li th:each="c : ${consultations}"><span th:text="${c.admin()}"></span>, le <span th:text="${c.quand()}"></span></li>
+    </ul>
+  </section>
+
+  <form th:if="${!admin and commande.statut().annulable()}"
+        th:action="@{/commandes/{id}/annulation(id=${commande.id()})}" method="post" class="annulation">
+    <details>
+      <summary>Annuler cette commande</summary>
+      <label>Pourquoi ?
+        <input type="text" name="motif" required>
+      </label>
+      <button type="submit" class="secondaire">Confirmer l'annulation</button>
+    </details>
+  </form>
+</main>
+</body>
+</html>

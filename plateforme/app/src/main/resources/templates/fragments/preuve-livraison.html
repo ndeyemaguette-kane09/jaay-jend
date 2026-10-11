@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<form th:fragment="formulaire(action, receptionnaire)" th:action="@{${action}}" method="post"
+      enctype="multipart/form-data" class="formulaire" data-preuve>
+  <label>Photos de la livraison (1 à 5)
+    <input type="file" name="photos" accept="image/jpeg,image/png" multiple required data-photos>
+  </label>
+  <label>Nom du réceptionnaire
+    <input type="text" name="receptionnaire" maxlength="120" required data-receptionnaire
+           th:value="${receptionnaire}" th:readonly="${receptionnaire != null}">
+    <button type="button" class="lien" data-autre th:if="${receptionnaire != null}">Quelqu'un d'autre réceptionne</button>
+  </label>
+  <div class="signature">
+    <span>Signature du réceptionnaire</span>
+    <canvas width="600" height="220" data-signature></canvas>
+    <button type="button" class="secondaire" data-effacer>Effacer</button>
+  </div>
+  <input type="hidden" name="signature" data-signature-donnees>
+  <button type="submit">Déclarer la livraison</button>
+  <span class="aide">Photos et signature sont obligatoires : elles servent de preuve en cas de contestation.</span>
+</form>
+</body>
+</html>

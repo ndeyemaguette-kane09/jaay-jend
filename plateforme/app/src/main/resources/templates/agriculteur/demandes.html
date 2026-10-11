@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Demandes des acheteurs', ~{::main})}">
+<body>
+<main class="mobile">
+  <h1>Ce que les acheteurs cherchent</h1>
+  <p class="chapeau">Ouvre une demande pour voir le détail et y répondre directement.</p>
+
+  <nav class="filtres" aria-label="Filtrer par produit">
+    <a class="filtre" th:href="@{/agriculteur/demandes}" th:classappend="${filiereChoisie == null} ? 'actif'">Tout</a>
+    <a class="filtre" th:each="f : ${filieres}" th:href="@{/agriculteur/demandes(filiere=${f})}"
+       th:classappend="${f == filiereChoisie} ? 'actif'" th:text="${#strings.capitalize(f.libelle())}"></a>
+  </nav>
+
+  <p class="vide" th:if="${demandes.isEmpty()}">Aucune demande ouverte pour ce produit. Publie ta récolte : les acheteurs la verront dès qu'ils en chercheront.</p>
+
+  <div class="liste" th:unless="${demandes.isEmpty()}">
+    <a class="ligne" th:each="d : ${demandes}" th:href="@{/agriculteur/demandes/{id}(id=${d.besoin().id()})}">
+      <img class="photo-offre illustration" th:src="@{${d.image()}}" alt="">
+      <span class="corps-ligne">
+        <span class="principal" th:text="${#strings.capitalize(d.quoi())}"></span>
+        <span class="secondaire" th:text="${d.acheteur()} + ', livraison à ' + ${d.lieu()} + (${d.distanceKm() != null} ? ' (' + ${d.distanceKm()} + ' km de chez toi)' : '')"></span>
+        <span class="secondaire" th:if="${d.dejaRepondu()}">Tu as déjà répondu.</span>
+      </span>
+      <span class="corps-ligne a-droite">
+        <span class="principal" th:text="${d.prixVise()}"></span>
+        <span class="secondaire">le kilo</span>
+      </span>
+    </a>
+  </div>
+</main>
+</body>
+</html>

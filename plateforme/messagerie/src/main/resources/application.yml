@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: messagerie
+  datasource:
+    url: ${BASE_URL:jdbc:postgresql://localhost:5432/messagerie}
+    username: ${BASE_UTILISATEUR:agricol}
+    password: ${BASE_MOTDEPASSE:agricol}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBIT_HOTE:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_UTILISATEUR:agricol}
+    password: ${RABBIT_MOTDEPASSE:agricol}
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 5
+          initial-interval: 2s
+          multiplier: 3
+          max-interval: 1m
+
+server:
+  port: ${PORT:8091}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+messagerie:
+  operateur: ${SMS_OPERATEUR:journal}
+  android:
+    url: ${SMS_ANDROID_URL:}
+    utilisateur: ${SMS_ANDROID_UTILISATEUR:}
+    mot-de-passe: ${SMS_ANDROID_MOT_DE_PASSE:}
+
+logging:
+  level:
+    sn.agricol: INFO

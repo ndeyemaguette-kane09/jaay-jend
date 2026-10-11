@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Mes commandes', ~{::main})}">
+<body>
+<main class="mobile">
+  <h1>Mes commandes</h1>
+  <p th:if="${commandes.isEmpty()}" class="vide">Aucune commande pour le moment. Publie une demande : dès qu'un agriculteur et toi êtes d'accord, la commande arrive ici.</p>
+  <div class="liste" th:unless="${commandes.isEmpty()}">
+    <a class="ligne" th:each="v : ${commandes}" th:href="@{/commandes/{id}(id=${v.commande().id()})}">
+      <span class="corps-ligne">
+        <span class="principal" th:text="${#strings.capitalize(v.titre())}"></span>
+        <span class="secondaire" th:text="'De ' + ${v.producteur()} + ', livraison à ' + ${v.lieuLivraison()}"></span>
+      </span>
+      <span class="corps-ligne a-droite">
+        <span class="principal" th:text="${@format.fcfa(v.commande().montantDu() != null ? v.commande().montantDu() : v.commande().montantInitial())}"></span>
+        <span class="etat" th:classappend="'statut-' + ${v.commande().statut().name().toLowerCase()}" th:text="${v.commande().statut().libelle()}"></span>
+      </span>
+    </a>
+  </div>
+</main>
+</body>
+</html>

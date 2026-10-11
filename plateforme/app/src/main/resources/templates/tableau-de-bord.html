@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Accueil', ~{::main})}">
+<body>
+<main>
+  <div class="salut">
+    <h1 th:text="'Bonjour ' + ${#strings.substringBefore(nomAffiche + ' ', ' ')}">Bonjour</h1>
+  </div>
+  <p><a class="bouton" th:href="@{/besoins/nouveau}">Nouvelle demande</a></p>
+
+  <section class="mode-emploi-pas" th:if="${debutant}">
+    <h2>Comment ça marche</h2>
+    <ol class="pas">
+      <li>Tu dis ce que tu cherches : le produit, la quantité, ton prix et le lieu de livraison.</li>
+      <li>Les agriculteurs te répondent, ou tu leur fais une proposition. Tu choisis.</li>
+      <li>Un transporteur livre avec photos et signature, et tu vérifies la marchandise.</li>
+    </ol>
+  </section>
+
+  <section th:unless="${commandesEnCours.isEmpty()}">
+    <h2>Mes commandes en cours</h2>
+    <div class="liste">
+      <a class="ligne" th:each="v : ${commandesEnCours}" th:href="@{/commandes/{id}(id=${v.commande().id()})}">
+        <span class="corps-ligne">
+          <span class="principal" th:text="${#strings.capitalize(v.titre())}"></span>
+          <span class="secondaire" th:text="'De ' + ${v.producteur()} + ', livraison à ' + ${v.lieuLivraison()}"></span>
+        </span>
+        <span class="etat" th:classappend="'statut-' + ${v.commande().statut().name().toLowerCase()}" th:text="${v.commande().statut().libelle()}"></span>
+      </a>
+    </div>
+  </section>
+
+  <section th:unless="${besoins.isEmpty()}">
+    <h2>Mes demandes</h2>
+    <div class="liste">
+      <a class="ligne" th:each="b : ${besoins}" th:href="@{/besoins/{id}(id=${b.besoin().id()})}">
+        <img class="photo-offre illustration" th:src="@{${@images.produit(b.besoin().filiere())}}" alt="">
+        <span class="corps-ligne">
+          <span class="principal" th:text="${#strings.capitalize(b.besoin().filiere().libelle())} + ', ' + ${@format.quantite(b.besoin())}"></span>
+          <span class="secondaire" th:text="${b.etat()}"></span>
+        </span>
+        <span class="corps-ligne a-droite">
+          <span class="principal" th:text="${@format.fcfa(b.besoin().prixCibleParKg())}"></span>
+          <span class="secondaire">le kilo</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ce que les agriculteurs vendent</h2>
+    <p class="vide" th:if="${offres.isEmpty()}">Aucune récolte en vente pour le moment.</p>
+    <div class="vitrine" th:unless="${offres.isEmpty()}">
+      <article class="produit-vitrine" th:each="o : ${offres}">
+        <img th:src="@{${@images.offre(o)}}" alt="" th:classappend="${o.photo() != null} ? 'photo' : 'illustration'">
+        <div class="texte-vitrine">
+          <span class="nom-vitrine" th:text="${#strings.capitalize(o.filiere().libelle())}"></span>
+          <span th:text="${@format.quantite(o)}"></span>
+          <span th:text="${@format.prix(o)}"></span>
+          <span class="etat-vitrine" th:text="'Départ ' + ${o.lieuEnlevement().nom()}"></span>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+</body>
+</html>

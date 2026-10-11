@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2F6B3A">
+  <title>Connexion - Jaay-Jënd</title>
+  <link rel="manifest" th:href="@{/manifest.json}">
+  <link rel="icon" type="image/png" th:href="@{/icones/favicon.png}">
+  <link rel="apple-touch-icon" th:href="@{/icones/icone-180.png}">
+  <script th:src="@{/app.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="page-connexion">
+  <main class="carte-connexion">
+    <div class="corps">
+      <img class="logo-complet" th:src="@{/images/logo.png}" alt="Jaay-Jënd">
+      <div>
+        <h1>Bon retour !</h1>
+        <p class="sous-titre">Connecte-toi avec ton numéro de téléphone.</p>
+      </div>
+
+      <p class="erreur" th:if="${message}" th:text="${message}"></p>
+      <p class="information" th:if="${information}" th:text="${information}"></p>
+
+      <form th:action="@{/connexion}" method="post" class="formulaire-connexion">
+        <label>Ton numéro
+          <input type="tel" name="telephone" autocomplete="username" inputmode="tel" placeholder="77 123 45 67" required autofocus>
+        </label>
+        <label>Mot de passe
+          <input type="password" name="motDePasse" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Se connecter</button>
+      </form>
+
+      <p class="aide">Pas encore de compte ? <a th:href="@{/inscription}">Inscris-toi</a></p>
+      <p class="aide">Pas de smartphone ? Tu peux vendre par SMS : envoie AIDE au numéro de la plateforme.</p>
+    </div>
+  </main>
+</body>
+</html>

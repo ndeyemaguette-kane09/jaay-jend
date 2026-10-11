@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Erreur', ~{::main})}">
+<body>
+<main>
+  <h1 th:text="${titreErreur}">Quelque chose n'a pas fonctionné</h1>
+  <p class="erreur" th:text="${messageErreur}"></p>
+  <p class="aide" th:if="${typeErreur != null}">
+    Détail technique : <span th:text="${typeErreur}"></span>. La trace complète est dans les logs du serveur.
+  </p>
+  <p><a class="bouton" th:href="@{/}">Retour à l'accueil</a></p>
+</main>
+</body>
+</html>

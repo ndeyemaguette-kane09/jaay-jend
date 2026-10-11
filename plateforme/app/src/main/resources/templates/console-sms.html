@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Console SMS', ~{::main})}">
+<body>
+<main>
+  <h1>Simulateur de téléphone</h1>
+  <p class="chapeau">Le téléphone d'un producteur : il reçoit les SMS de la plateforme et y répond.</p>
+
+  <p class="vide" th:if="${producteurs.isEmpty()}">Aucun producteur enregistré. Crée-en un dans Comptes.</p>
+
+  <div class="console" th:unless="${producteurs.isEmpty()}">
+    <div class="telephone">
+      <div class="ecran">
+        <div class="contact">
+          <form th:action="@{/outils/console-sms}" method="get">
+            <select name="numero" data-envoi-auto aria-label="Producteur">
+              <option th:each="p : ${producteurs}" th:value="${p.telephone().format()}"
+                      th:selected="${p.telephone().format() == numero}"
+                      th:text="${p.nom() + ' (' + p.telephone().format() + ')'}"></option>
+            </select>
+          </form>
+        </div>
+
+        <div id="conversation" th:hx-get="@{/outils/console-sms(numero=${numero})}"
+             hx-trigger="every 2s" hx-select="#conversation" hx-swap="outerHTML">
+        <div class="fil" id="fil" th:attr="data-nombre=${echanges.size()}">
+          <p class="vide" th:if="${echanges.isEmpty()}">
+            Aucun message. Propose une offre à ce producteur, ou écris AIDE.
+          </p>
+          <div class="bulle" th:each="m : ${echanges}"
+               th:classappend="${m.entrant()} ? 'envoyee' : 'recue'">
+            <span th:text="${m.texte()}"></span>
+            <small th:text="${m.heure()}"></small>
+          </div>
+        </div>
+
+        <div class="reponses" th:if="${codeEnAttente != null}">
+          <form th:action="@{/outils/console-sms}" method="post">
+            <input type="hidden" name="numero" th:value="${numero}">
+            <input type="hidden" name="texte" th:value="'OUI ' + ${codeEnAttente}">
+            <button type="submit" th:text="'OUI ' + ${codeEnAttente}">OUI</button>
+          </form>
+          <form th:action="@{/outils/console-sms}" method="post">
+            <input type="hidden" name="numero" th:value="${numero}">
+            <input type="hidden" name="texte" th:value="'NON ' + ${codeEnAttente}">
+            <button type="submit" class="secondaire" th:text="'NON ' + ${codeEnAttente}">NON</button>
+          </form>
+        </div>
+
+        <div class="reponses vendre" th:unless="${demandesAVendre.isEmpty()}">
+          <form th:each="code : ${demandesAVendre}" th:action="@{/outils/console-sms}" method="post">
+            <input type="hidden" name="numero" th:value="${numero}">
+            <input type="hidden" name="texte" th:value="'VENDRE ' + ${code}">
+            <button type="submit" th:text="'Vendre ' + ${code}">Vendre</button>
+          </form>
+        </div>
+        </div>
+
+        <div class="reponses">
+          <form th:action="@{/outils/console-sms}" method="post">
+            <input type="hidden" name="numero" th:value="${numero}">
+            <input type="hidden" name="texte" value="DEMANDES">
+            <button type="submit" class="neutre">Voir les demandes</button>
+          </form>
+          <form th:action="@{/outils/console-sms}" method="post">
+            <input type="hidden" name="numero" th:value="${numero}">
+            <input type="hidden" name="texte" value="AIDE">
+            <button type="submit" class="neutre">Aide</button>
+          </form>
+        </div>
+
+        <form class="saisie" th:action="@{/outils/console-sms}" method="post">
+          <input type="hidden" name="numero" th:value="${numero}">
+          <input type="text" name="texte" placeholder="Écrire un SMS" autocomplete="off" required>
+          <button type="submit">Envoyer</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="mode-emploi">
+      <h2>Comment ça marche</h2>
+      <p>Choisis le producteur en haut du téléphone. Il reçoit ici les SMS que la plateforme lui envoie.</p>
+      <p>Quand une proposition arrive, touche OUI ou NON pour répondre comme il le ferait depuis son téléphone.</p>
+      <p>Touche Voir les demandes : chaque demande d'achat arrive dans son propre SMS, avec son code.</p>
+      <p>Touche Vendre pour accepter une demande aux conditions de l'acheteur, ou écris VENDRE, le code, puis ta quantité, l'unité et ton prix, par exemple VENDRE D7K2P 10 SAC 8000.</p>
+      <p>Tu peux aussi écrire une commande à la main, par exemple AIDE, DEMANDES OIGNON ou OFFRE OIGNON 100 SAC 7000.</p>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

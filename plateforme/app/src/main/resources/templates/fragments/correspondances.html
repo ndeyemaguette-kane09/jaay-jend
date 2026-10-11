@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="liste">
+  <p th:if="${correspondances.isEmpty()}" class="vide">Personne d'autre ne vend ce produit pour l'instant.</p>
+  <ul class="correspondances" th:unless="${correspondances.isEmpty()}">
+    <li th:each="c : ${correspondances}" th:classappend="${c.retenue()} ? 'retenue' : 'rejetee'">
+      <div class="entete">
+        <span class="mono" th:text="${c.referenceOffre()}"></span>
+        <span class="score" th:if="${c.retenue()}" th:text="${c.score()} + ' sur 100'"></span>
+        <span class="score" th:unless="${c.retenue()}">ne convient pas</span>
+      </div>
+      <ul class="raisons">
+        <li th:each="r : ${c.raisons()}" th:text="${r}"></li>
+      </ul>
+      <div class="pied" th:if="${c.retenue()}">
+        <span th:text="${c.quantiteRetenue()} + ' disponibles, à ' + ${c.distanceKm()} + ' km'"></span>
+        <form th:action="@{/besoins/{id}/propositions(id=${besoinId})}" method="post">
+          <input type="hidden" name="offre" th:value="${c.referenceOffre()}">
+          <button type="submit">Lui proposer</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+</div>
+</body>
+</html>

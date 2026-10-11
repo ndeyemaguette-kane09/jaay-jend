@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Livraison', ~{::main})}">
+<body>
+<main class="mobile">
+  <h1 th:text="${detail.vue().titre()}"></h1>
+  <p class="aide">Référence <span class="mono" th:text="${detail.vue().commande().reference()}"></span></p>
+  <p class="resume">
+    <span class="etat" th:classappend="'statut-' + ${detail.vue().commande().statut().name().toLowerCase()}"
+          th:text="${detail.vue().commande().statut().libelle()}"></span>
+    Livraison souhaitée <span th:text="${detail.fenetre()}"></span>.
+  </p>
+
+  <section>
+    <h2>1. À enlever</h2>
+    <p class="resume">
+      Chez <strong th:text="${detail.vue().producteur()}"></strong>, à
+      <strong th:text="${detail.vue().lieuEnlevement()}"></strong>.<br>
+      <a th:href="'tel:' + ${detail.vue().telephoneProducteur()}" th:text="${detail.vue().telephoneProducteur()}"></a>
+      <a th:href="${detail.carteEnlevement()}" target="_blank" rel="noopener">Voir sur la carte</a>
+    </p>
+    <h2>2. À livrer</h2>
+    <p class="resume">
+      À <strong th:text="${detail.vue().acheteur()}"></strong>, à
+      <strong th:text="${detail.vue().lieuLivraison()}"></strong>.<br>
+      <a th:href="'tel:' + ${detail.vue().telephoneAcheteur()}" th:text="${detail.vue().telephoneAcheteur()}"></a>
+      <a th:href="${detail.carteLivraison()}" target="_blank" rel="noopener">Voir sur la carte</a>
+    </p>
+    <p class="aide">Distance entre les deux : <span th:text="${detail.distance()}"></span>. La route réelle est plus longue.</p>
+  </section>
+
+  <p class="erreur" th:if="${messageErreur}" th:text="${messageErreur}"></p>
+
+  <th:block th:if="${detail.vue().commande().statut().name() == 'TRANSPORT_AFFECTE'}">
+    <h2>3. Preuve de livraison</h2>
+    <div th:replace="~{fragments/preuve-livraison :: formulaire(${'/livraisons/' + detail.vue().commande().id() + '/livrer'}, ${detail.vue().acheteur()})}"></div>
+  </th:block>
+
+  <section th:unless="${detail.vue().commande().statut().name() == 'TRANSPORT_AFFECTE'}">
+    <h2>Livraison effectuée</h2>
+    <p class="soldee">
+      Livrée le <strong th:text="${detail.vue().livreeLe()}"></strong>
+      <span th:if="${detail.receptionnaire() != null}">, réceptionnée par <strong th:text="${detail.receptionnaire()}"></strong></span>.
+    </p>
+    <div class="preuves" th:unless="${preuves.isEmpty()}">
+      <a th:each="p : ${preuves}" th:if="${p.nature().name() == 'PHOTO'}"
+         th:href="@{/livraisons/{id}/preuves/{preuve}(id=${detail.vue().commande().id()},preuve=${p.id()})}"
+         target="_blank" rel="noopener">
+        <img th:src="@{/livraisons/{id}/preuves/{preuve}(id=${detail.vue().commande().id()},preuve=${p.id()})}"
+             alt="Photo de la livraison">
+      </a>
+    </div>
+    <figure class="signature-vue" th:each="p : ${preuves}" th:if="${p.nature().name() == 'SIGNATURE'}">
+      <img th:src="@{/livraisons/{id}/preuves/{preuve}(id=${detail.vue().commande().id()},preuve=${p.id()})}"
+           alt="Signature du réceptionnaire">
+      <figcaption>Signature du réceptionnaire</figcaption>
+    </figure>
+  </section>
+
+  <p><a th:href="@{/livraisons}">Retour à mes livraisons</a></p>
+  <script th:src="@{/preuve.js}" defer></script>
+</main>
+</body>
+</html>

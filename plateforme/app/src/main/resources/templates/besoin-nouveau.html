@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Nouvelle demande', ~{::main})}">
+<body>
+<main class="mobile">
+  <h1>Ce que je cherche</h1>
+  <p class="chapeau">Les agriculteurs qui ont ce produit te répondent, et tu vois aussi ceux qui en vendent déjà.</p>
+
+  <p class="erreur" th:if="${messageErreur}" th:text="${messageErreur}"></p>
+
+  <form th:action="@{/besoins}" th:object="${formulaire}" method="post" class="formulaire">
+    <label>Produit
+      <select th:field="*{filiere}">
+        <option th:each="f : ${filieres}" th:value="${f}" th:text="${#strings.capitalize(f.libelle())}"></option>
+      </select>
+    </label>
+    <div class="deux-champs">
+      <label>Combien ?
+        <input type="number" step="any" min="0" inputmode="decimal" th:field="*{quantite}" required>
+      </label>
+      <label>En
+        <select th:field="*{contenant}" data-contenant>
+          <option th:each="c : ${contenants}" th:value="${c}" th:text="${#strings.capitalize(c.pluriel())}"
+                  th:attr="data-fixe=${c.poidsAPreciser()} ? 'non' : 'oui',data-singulier=${c.singulier()},data-indefini=${c.indefini()}"></option>
+        </select>
+      </label>
+    </div>
+    <label data-poids><span data-libelle-poids>Poids d'un contenant, en kilos</span>
+      <input type="number" step="any" min="0" inputmode="decimal" th:field="*{poidsContenant}">
+    </label>
+    <label><span data-libelle-prix data-debut="Mon prix pour">Mon prix par contenant, en francs</span>
+      <input type="number" step="1" min="0" inputmode="numeric" th:field="*{prixCibleParUnite}" required>
+    </label>
+    <label>Qualité
+      <select th:field="*{qualiteMinimale}">
+        <option th:each="q : ${qualites}" th:value="${q}" th:text="${q.name() == 'A'} ? 'Très belle (A)' : (${q.name() == 'B'} ? 'Bonne (B) ou mieux' : 'Correcte (C) ou mieux')"></option>
+      </select>
+    </label>
+    <label>Livrer à
+      <select th:field="*{lieuLivraison}">
+        <option th:each="l : ${lieux}" th:value="${l}" th:text="${l.libelle()}"></option>
+      </select>
+    </label>
+    <div class="deux-champs">
+      <label>Pas avant le
+        <input type="date" th:field="*{debutFenetre}" required>
+      </label>
+      <label>Au plus tard le
+        <input type="date" th:field="*{finFenetre}" required>
+      </label>
+    </div>
+    <label>Jusqu'à quelle distance, en km ?
+      <input type="number" min="1" th:field="*{rayonMaximalKm}">
+    </label>
+    <button type="submit">Publier ma demande</button>
+  </form>
+</main>
+</body>
+</html>

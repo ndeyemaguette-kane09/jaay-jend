@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Publier une récolte', ~{::main})}">
+<body>
+<main class="mobile">
+  <h1>Publier une récolte</h1>
+  <p class="chapeau">Elle part de <strong th:text="${zone}"></strong>. Pas encore récoltée ? Indique la date où elle sera prête, les acheteurs peuvent la réserver dès maintenant.</p>
+
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+  <form th:action="@{/agriculteur/vendre}" method="post" enctype="multipart/form-data" class="formulaire">
+    <label>Produit
+      <select name="filiere">
+        <option th:each="f : ${filieres}" th:value="${f}" th:text="${#strings.capitalize(f.libelle())}" th:selected="${f == filiereChoisie}"></option>
+      </select>
+    </label>
+    <th:block th:replace="~{fragments/contenant :: champs(${contenantParDefaut}, '50', '', '', 'Combien ?', 'Ton prix pour')}"></th:block>
+    <label>Qualité
+      <select name="qualite">
+        <option th:each="q : ${qualites}" th:value="${q}" th:text="${q.name() == 'A'} ? 'Très belle (A)' : (${q.name() == 'B'} ? 'Bonne (B)' : 'Correcte (C)')" th:selected="${q.name() == 'B'}"></option>
+      </select>
+    </label>
+    <label>Prête le
+      <input type="date" name="disponibleLe" th:value="${dateProposee}" th:attr="min=${aujourdhui},max=${dateMax}">
+    </label>
+    <label>Une photo de ta récolte (facultatif)
+      <input type="file" name="photo" accept="image/jpeg,image/png" capture="environment">
+      <span class="aide">Les acheteurs choisissent plus vite quand ils voient la marchandise.</span>
+    </label>
+    <button type="submit">Publier</button>
+  </form>
+</main>
+</body>
+</html>

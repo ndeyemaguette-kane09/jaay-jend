@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: plateforme-agricole
+  profiles:
+    active: ${PROFIL:local}
+  jpa:
+    open-in-view: false
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 30MB
+
+server:
+  port: ${PORT:8090}
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        http-only: true
+        same-site: lax
+
+agricol:
+  admin:
+    telephone: ${ADMIN_TELEPHONE:}
+    mot-de-passe: ${ADMIN_MOT_DE_PASSE:}
+  sms:
+    entrant:
+      cle: ${SMS_ENTRANT_CLE:}
+    android:
+      url: ${SMS_ANDROID_URL:}
+      utilisateur: ${SMS_ANDROID_UTILISATEUR:}
+      mot-de-passe: ${SMS_ANDROID_MOT_DE_PASSE:}
+      cle-signature: ${SMS_ANDROID_CLE:}
+  outbox:
+    intervalle-ms: 2000
+  preuves:
+    dossier: ${PREUVES_DOSSIER:./donnees/preuves}
+
+logging:
+  level:
+    sn.agricol: INFO

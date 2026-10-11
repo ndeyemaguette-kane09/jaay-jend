@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Mes commandes', ~{::main})}">
+<body>
+<main class="mobile">
+  <h1>Mes commandes</h1>
+
+  <h2>En cours</h2>
+  <p class="vide" th:if="${enCours.isEmpty()}">Rien en cours. Quand tu acceptes une proposition, elle arrive ici.</p>
+  <div class="liste" th:unless="${enCours.isEmpty()}">
+    <div class="ligne" th:each="c : ${enCours}" th:with="v=${c.vue()}">
+      <span class="corps-ligne">
+        <span class="principal" th:text="${v.titre()} + ' pour ' + ${v.acheteur()}"></span>
+        <span class="secondaire" th:text="'Livraison à ' + ${v.lieuLivraison()} + '. ' + (${v.transporteur() != null} ? 'Transporteur : ' + ${v.transporteur()} + '.' : 'Transporteur pas encore choisi.')"></span>
+      </span>
+      <span class="corps-ligne a-droite">
+        <span class="principal" th:text="${c.montant()}"></span>
+        <span class="etat" th:classappend="'statut-' + ${v.commande().statut().name().toLowerCase()}" th:text="${v.commande().statut().libelle()}"></span>
+      </span>
+    </div>
+  </div>
+
+  <h2>Terminées</h2>
+  <p class="vide" th:if="${terminees.isEmpty()}">Aucune commande terminée pour l'instant.</p>
+  <div class="liste" th:unless="${terminees.isEmpty()}">
+    <div class="ligne" th:each="c : ${terminees}" th:with="v=${c.vue()}">
+      <span class="corps-ligne">
+        <span class="principal" th:text="${v.titre()}"></span>
+        <span class="secondaire" th:text="${v.acheteur()} + ', réf. ' + ${v.commande().reference()}"></span>
+      </span>
+      <span class="corps-ligne a-droite">
+        <span class="principal" th:text="${c.montant()}"></span>
+        <span class="etat" th:classappend="'statut-' + ${v.commande().statut().name().toLowerCase()}" th:text="${v.commande().statut().libelle()}"></span>
+      </span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

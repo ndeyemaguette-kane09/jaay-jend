@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: page('Acteurs', ~{::main})}">
+<body>
+<main>
+  <h1>Acteurs</h1>
+
+  <p class="soldee" th:if="${message}" th:text="${message}"></p>
+  <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+  <h2>Créer un compte</h2>
+  <form th:action="@{/acteurs}" method="post" class="formulaire">
+    <label>Nom
+      <input type="text" name="nom" required>
+    </label>
+    <label>Téléphone
+      <input type="tel" name="telephone" placeholder="77 123 45 67" required>
+    </label>
+    <label>Rôle
+      <select name="role">
+        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.libelle()}"></option>
+      </select>
+    </label>
+    <label>Zone
+      <select name="zone">
+        <option th:each="l : ${lieux}" th:value="${l}" th:text="${l.libelle()}"></option>
+      </select>
+    </label>
+    <label>Mot de passe
+      <input type="password" name="motDePasse" autocomplete="new-password" minlength="8">
+      <span class="aide">Laisser vide pour un agriculteur sans smartphone : il utilisera le SMS.</span>
+    </label>
+    <button type="submit">Créer le compte</button>
+  </form>
+
+  <h2>Comptes existants</h2>
+  <div class="tableau">
+    <table>
+      <thead>
+        <tr><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Zone</th><th>Accès</th><th>Compte</th><th>Fiabilité</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${acteurs}">
+          <td th:text="${a.nom()}"></td>
+          <td class="mono" th:text="${a.telephone().format()}"></td>
+          <td th:text="${a.role().libelle()}"></td>
+          <td th:text="${a.zone()}"></td>
+          <td th:text="${a.peutSeConnecter()} ? 'web + SMS' : 'SMS'"></td>
+          <td><span class="etat" th:classappend="${a.estActif()} ? '' : 'attente'" th:text="${a.statutCompte().libelle()}"></span></td>
+          <td th:text="${a.indiceFiabilite()}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+name: jaayjend
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAINE: ${DOMAINE:?DOMAINE manquant dans .env}
+      EMAIL_ADMIN: ${EMAIL_ADMIN:?EMAIL_ADMIN manquant dans .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-donnees:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+
+  app:
+    build:
+      context: ..
+      args:
+        MODULE: app
+    restart: unless-stopped
+    environment:
+      PROFIL: complet
+      COOKIE_SECURISE: "true"
+      BASE_URL: jdbc:postgresql://base:5432/agricol
+      BASE_UTILISATEUR: agricol
+      BASE_MOTDEPASSE: ${BASE_MOTDEPASSE:?}
+      RABBIT_HOTE: bus
+      RABBIT_UTILISATEUR: agricol
+      RABBIT_MOTDEPASSE: ${RABBIT_MOTDEPASSE:?}
+      ADMIN_TELEPHONE: ${ADMIN_TELEPHONE:-}
+      ADMIN_MOT_DE_PASSE: ${ADMIN_MOT_DE_PASSE:-}
+      SMS_ENTRANT_CLE: ${SMS_ENTRANT_CLE:?}
+      SMS_ANDROID_CLE: ${SMS_ANDROID_CLE:-}
+      JAVA_TOOL_OPTIONS: -Xmx512m -XX:+ExitOnOutOfMemoryError
+    volumes:
+      - donnees-app:/app/donnees
+    depends_on:
+      base:
+        condition: service_healthy
+      bus:
+        condition: service_healthy
+      messagerie:
+        condition: service_started
+
+  messagerie:
+    build:
+      context: ..
+      args:
+        MODULE: messagerie
+    restart: unless-stopped
+    environment:
+      BASE_URL: jdbc:postgresql://base:5432/messagerie
+      BASE_UTILISATEUR: agricol
+      BASE_MOTDEPASSE: ${BASE_MOTDEPASSE:?}
+      RABBIT_HOTE: bus
+      RABBIT_UTILISATEUR: agricol
+      RABBIT_MOTDEPASSE: ${RABBIT_MOTDEPASSE:?}
+      SMS_OPERATEUR: ${SMS_OPERATEUR:-journal}
+      SMS_ANDROID_URL: ${SMS_ANDROID_URL:-}
+      SMS_ANDROID_UTILISATEUR: ${SMS_ANDROID_UTILISATEUR:-}
+      SMS_ANDROID_MOT_DE_PASSE: ${SMS_ANDROID_MOT_DE_PASSE:-}
+      JAVA_TOOL_OPTIONS: -Xmx256m -XX:+ExitOnOutOfMemoryError
+    depends_on:
+      base:
+        condition: service_healthy
+      bus:
+        condition: service_healthy
+
+  base:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agricol
+      POSTGRES_USER: agricol
+      POSTGRES_PASSWORD: ${BASE_MOTDEPASSE:?}
+    volumes:
+      - donnees-postgres:/var/lib/postgresql/data
+      - ../infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agricol"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  bus:
+    image: rabbitmq:3.13-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: agricol
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_MOTDEPASSE:?}
+    volumes:
+      - donnees-bus:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  caddy-donnees:
+  caddy-config:
+  donnees-app:
+  donnees-postgres:
+  donnees-bus:

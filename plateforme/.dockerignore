@@ -1,0 +1,9 @@
+**/target
+**/donnees
+**/.DS_Store
+.git
+.idea
+.vscode
+deploiement/.env
+telephone.env
+*.log

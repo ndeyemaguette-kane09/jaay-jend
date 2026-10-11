@@ -1,0 +1,21 @@
+{
+	email {$EMAIL_ADMIN}
+}
+
+{$DOMAINE} {
+	encode zstd gzip
+
+	request_body {
+		max_size 32MB
+	}
+
+	header {
+		-Server
+		-Via
+	}
+
+	@internes path /actuator* /console-base*
+	respond @internes 404
+
+	reverse_proxy app:8090
+}

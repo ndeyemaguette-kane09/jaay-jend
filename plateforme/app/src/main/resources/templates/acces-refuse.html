@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{base :: page('Accès refusé', ~{::main})}">
+<body>
+<main>
+  <h1>Cette page n'est pas pour ton compte</h1>
+  <p class="erreur">
+    Tu es connecté en tant que <strong sec:authentication="principal.roleLibelle">-</strong>,
+    et cette page est réservée à un autre rôle.
+  </p>
+  <p class="chapeau">
+    Si tu testes plusieurs rôles, un navigateur ne garde qu'une seule connexion à la fois :
+    reconnecte-toi avec le bon compte, ou ouvre une fenêtre de navigation privée pour l'autre rôle.
+  </p>
+  <form th:action="@{/deconnexion}" method="post" class="action">
+    <button type="submit">Me déconnecter pour changer de compte</button>
+    <a th:href="@{/}">Retourner à mon espace</a>
+  </form>
+</main>
+</body>
+</html>
