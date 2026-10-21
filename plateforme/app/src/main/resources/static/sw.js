@@ -1,7 +1,10 @@
-const VERSION = 'jaay-jend-v2-4';
+const VERSION = 'jaay-jend-v2-5';
+const PAGES = 'jaay-jend-pages';
 const RESSOURCES = [
   '/style.css',
   '/app.js',
+  '/envois.js',
+  '/preuve.js',
   '/htmx.min.js',
   '/hors-ligne.html',
   '/manifest.json',
@@ -20,7 +23,7 @@ self.addEventListener('install', (evenement) => {
 self.addEventListener('activate', (evenement) => {
   evenement.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((cle) => cle !== VERSION).map((cle) => caches.delete(cle))))
+      .then((cles) => Promise.all(cles.filter((cle) => cle !== VERSION && cle !== PAGES).map((cle) => caches.delete(cle))))
       .then(() => self.clients.claim())
   );
 });
@@ -30,6 +33,23 @@ self.addEventListener('fetch', (evenement) => {
   if (requete.method !== 'GET') return;
   const url = new URL(requete.url);
   if (url.origin !== self.location.origin) return;
+
+  if (requete.mode === 'navigate' && url.pathname.startsWith('/livraisons')) {
+    evenement.respondWith(
+      fetch(requete)
+        .then((reponse) => {
+          if (reponse.ok && !reponse.redirected) {
+            const copie = reponse.clone();
+            caches.open(PAGES).then((cache) => cache.put(url.pathname, copie));
+          }
+          return reponse;
+        })
+        .catch(() => caches.open(PAGES)
+          .then((cache) => cache.match(url.pathname))
+          .then((enCache) => enCache || caches.match('/hors-ligne.html')))
+    );
+    return;
+  }
 
   if (requete.mode === 'navigate') {
     evenement.respondWith(fetch(requete).catch(() => caches.match('/hors-ligne.html')));
@@ -50,5 +70,11 @@ self.addEventListener('fetch', (evenement) => {
         })
       )
     );
+  }
+});
+
+self.addEventListener('message', (evenement) => {
+  if (evenement.data === 'oublier-pages') {
+    evenement.waitUntil(caches.delete(PAGES));
   }
 });

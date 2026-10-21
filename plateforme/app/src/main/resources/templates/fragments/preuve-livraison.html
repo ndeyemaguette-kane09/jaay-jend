@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <body>
-<form th:fragment="formulaire(action, receptionnaire)" th:action="@{${action}}" method="post"
-      enctype="multipart/form-data" class="formulaire" data-preuve>
+<form th:fragment="formulaire(action, receptionnaire, titre)" th:action="@{${action}}" method="post"
+      enctype="multipart/form-data" class="formulaire" data-preuve th:attr="data-titre=${titre}">
   <label>Photos de la livraison (1 à 5)
     <input type="file" name="photos" accept="image/jpeg,image/png" multiple required data-photos>
   </label>

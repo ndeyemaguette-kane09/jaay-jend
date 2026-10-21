@@ -104,9 +104,57 @@
     envoi.disabled = true;
     preparation.then(function () {
       champSignature.value = toile.toDataURL('image/png');
-      formulaire.submit();
+      if (!window.EnvoisDifferes || !window.FormData) {
+        formulaire.submit();
+        return;
+      }
+      var donnees = new FormData(formulaire);
+      var adresse = formulaire.action;
+      var garder = function () {
+        return window.EnvoisDifferes.mettreEnAttente(adresse, donnees, formulaire.dataset.titre || '')
+          .then(montrerEnregistre, function () { formulaire.submit(); });
+      };
+      if (!navigator.onLine) {
+        garder();
+        return;
+      }
+      window.EnvoisDifferes.envoyer(adresse, donnees).then(function (reponse) {
+        if (reponse.status === 204) {
+          window.location.reload();
+          return;
+        }
+        if (reponse.redirected && reponse.url.indexOf('/connexion') !== -1) {
+          return garder();
+        }
+        return reponse.text().then(function (texte) {
+          montrerErreur(reponse.status === 409 && texte ? texte : 'La livraison n\'a pas pu être enregistrée.');
+          envoi.disabled = false;
+        });
+      }, garder);
     });
   });
 
+  function montrerEnregistre() {
+    var message = document.createElement('p');
+    message.className = 'information';
+    message.textContent = 'Livraison enregistrée sur ce téléphone. Elle partira toute seule dès le retour du réseau.';
+    formulaire.replaceWith(message);
+    window.EnvoisDifferes.vider();
+  }
+
+  function montrerErreur(texte) {
+    var erreur = formulaire.querySelector('.erreur') || document.createElement('p');
+    erreur.className = 'erreur';
+    erreur.textContent = texte.charAt(0).toUpperCase() + texte.slice(1);
+    formulaire.prepend(erreur);
+  }
+
   viderToile();
+
+  if (window.EnvoisDifferes) {
+    window.EnvoisDifferes.enAttente().then(function (liste) {
+      var dejaEnregistree = liste.some(function (envoi) { return envoi.adresse === formulaire.action; });
+      if (dejaEnregistree) montrerEnregistre();
+    });
+  }
 })();

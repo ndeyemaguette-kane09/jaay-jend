@@ -34,7 +34,7 @@
 
   <th:block th:if="${detail.vue().commande().statut().name() == 'TRANSPORT_AFFECTE'}">
     <h2>3. Preuve de livraison</h2>
-    <div th:replace="~{fragments/preuve-livraison :: formulaire(${'/livraisons/' + detail.vue().commande().id() + '/livrer'}, ${detail.vue().acheteur()})}"></div>
+    <div th:replace="~{fragments/preuve-livraison :: formulaire(${'/livraisons/' + detail.vue().commande().id() + '/livrer'}, ${detail.vue().acheteur()}, ${detail.vue().titre()})}"></div>
   </th:block>
 
   <section th:unless="${detail.vue().commande().statut().name() == 'TRANSPORT_AFFECTE'}">

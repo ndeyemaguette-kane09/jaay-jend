@@ -13,6 +13,7 @@
   <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
   <script th:src="@{/htmx.min.js}" defer></script>
   <script th:src="@{/app.js}" defer></script>
+  <script th:src="@{/envois.js}" defer sec:authorize="hasRole('TRANSPORTEUR')"></script>
   <link rel="stylesheet" th:href="@{/style.css}">
 </head>
 <body class="connecte">
@@ -103,6 +104,7 @@
       </form>
     </div>
   </header>
+  <p id="envois-en-attente" class="information bandeau-envois" hidden sec:authorize="hasRole('TRANSPORTEUR')"></p>
   <main th:replace="${contenu}"></main>
 </body>
 </html>

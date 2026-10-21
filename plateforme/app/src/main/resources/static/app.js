@@ -15,6 +15,13 @@ document.addEventListener('click', (evenement) => {
   if (evenement.target.closest('[data-imprimer]')) window.print();
 });
 
+document.addEventListener('submit', (evenement) => {
+  if (evenement.target.matches('form.deconnexion, form[action$="/deconnexion"]')
+      && navigator.serviceWorker && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage('oublier-pages');
+  }
+});
+
 document.addEventListener('change', (evenement) => {
   if (evenement.target.matches('[data-contenant]')) ajusterContenant(evenement.target);
   if (evenement.target.matches('[data-envoi-auto]')) evenement.target.form.submit();

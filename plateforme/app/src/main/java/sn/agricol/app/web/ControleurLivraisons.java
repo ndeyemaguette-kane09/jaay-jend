@@ -117,6 +117,29 @@ public class ControleurLivraisons {
         return "redirect:/livraisons/" + id;
     }
 
+    /**
+     * Envoi différé depuis le téléphone du transporteur, revenu dans une zone couverte. Il reçoit un code
+     * HTTP au lieu d'une page : 204 si la livraison est enregistrée, 409 avec le motif sinon.
+     */
+    @PostMapping(value = "/livraisons/{id}/livrer", headers = "X-Envoi-Differe")
+    public ResponseEntity<String> livrerEnDiffere(@PathVariable("id") UUID id,
+                                                  @RequestParam(name = "photos", required = false) List<MultipartFile> photos,
+                                                  @RequestParam("signature") String signature,
+                                                  @RequestParam("receptionnaire") String receptionnaire)
+            throws IOException {
+        Commande commande = exigerAcces(id);
+        if (commande.livreeLe() != null) {
+            return ResponseEntity.noContent().build();
+        }
+        try {
+            serviceTransaction.declarerLivraison(id, acteurCourant.exiger().id(),
+                    AssemblagePreuves.assembler(photos, signature, receptionnaire));
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.status(409).contentType(MediaType.TEXT_PLAIN).body(e.getMessage());
+        }
+    }
+
     private Commande exigerAcces(UUID commandeId) {
         Commande commande = serviceCommande.parId(commandeId);
         if (!acteurCourant.exiger().id().equals(commande.transporteurId())) {
