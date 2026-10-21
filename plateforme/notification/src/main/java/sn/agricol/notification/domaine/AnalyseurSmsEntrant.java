@@ -55,7 +55,7 @@ public class AnalyseurSmsEntrant {
     }
 
     private CommandeSms consultationPrix(String[] mots) {
-        if (mots.length < 2) throw new IllegalArgumentException("format attendu : PRIX <produit>");
+        if (mots.length < 2) return new CommandeSms.ConsulterPrix(null);
         return new CommandeSms.ConsulterPrix(Filiere.depuisSaisie(mots[1]));
     }
 

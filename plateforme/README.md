@@ -66,6 +66,7 @@ La première fois, démarrer la messagerie avant l'application : c'est elle qui 
 ```
 OFFRE <produit> <quantité> <unité> <prix par unité>
 DEMANDES [produit] [page]
+PRIX [produit]
 VENDRE <code>
 VENDRE <code> <quantité> <unité> <prix par unité>
 OUI <code>
@@ -102,6 +103,8 @@ Sans fichier `telephone.env`, les SMS restent dans le simulateur.
 - Le paiement se fait au prorata du poids en bon état.
 - L'acheteur peut contester pendant 2 h après la réception. Sans contestation, la commande est terminée et le paiement libéré.
 - Un litige est tranché par l'admin, avec un motif.
+- Prix du jour (page publique `/prix` et SMS `PRIX`) : prix payé moyen des ventes confirmées sur 7 jours, pondéré par le poids, et fourchette des prix demandés dans les offres en ligne.
+- Bon de livraison (`/bons/{id}`), imprimable ou enregistrable en PDF depuis le navigateur. Les prix n'y figurent que pour l'acheteur et l'agriculteur, et pour l'admin en cas de contestation.
 - L'annulation est libre jusqu'à l'affectation du transport, ensuite elle coûte 10 points de fiabilité à l'agriculteur.
 - Fiabilité : 70 % historique, 30 % dernière livraison, 50 au départ.
 - Photos et signature sont obligatoires pour déclarer une livraison.

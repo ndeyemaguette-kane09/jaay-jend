@@ -5,6 +5,7 @@
 <main class="mobile">
   <a class="retour" th:href="${admin} ? @{/admin} : @{/commandes}" th:text="${admin} ? 'Supervision' : 'Mes commandes'"></a>
   <h1 th:text="${vue.titre()}"></h1>
+  <p><a class="lien-sous" th:href="@{/bons/{id}(id=${commande.id()})}">Bon de livraison</a></p>
   <p class="chapeau">
     De <strong th:text="${vue.producteur()}"></strong> pour <strong th:text="${vue.acheteur()}"></strong>,
     livraison à <span th:text="${vue.lieuLivraison()}"></span>.

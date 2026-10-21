@@ -12,8 +12,8 @@ public class RedacteurMessages {
     public static final int LONGUEUR_MAXIMALE = TexteSms.LONGUEUR_MAXIMALE;
 
     public String aide() {
-        return tronquer("Commandes : OFFRE <produit> <qte> <unite> <prix> / DEMANDES [produit] / "
-                + "VENDRE <code> / OUI <code> / NON <code>. Ex : OFFRE OIGNON 100 SAC50 9000");
+        return tronquer("Commandes : OFFRE <produit> <qte> <unite> <prix> / DEMANDES [produit] / PRIX [produit] / "
+                + "VENDRE <code> / OUI ou NON <code>. Ex : OFFRE OIGNON 100 SAC50 9000");
     }
 
     public static final int DEMANDES_PAR_ENVOI = 5;
@@ -62,6 +62,49 @@ public class RedacteurMessages {
         return tronquer("Offre enregistree : " + quantite.en(unite).stripTrailingZeros().toPlainString()
                 + " " + unite.libelle() + " de " + filiere.libelle()
                 + ". Tu seras prevenu des qu'un acheteur correspond.");
+    }
+
+    public record PrixResume(String produit, String paye, String kilosVendus, String demandeMin,
+                             String demandeMax, int offres) {
+
+        public String reference() { return paye != null ? paye : demandeMin; }
+    }
+
+    public String prix(PrixResume prix) {
+        StringBuilder message = new StringBuilder("Prix " + prix.produit() + " :");
+        if (prix.paye() != null) {
+            message.append(" vendu ").append(prix.paye()).append("/kg ces 7 jours (").append(prix.kilosVendus())
+                    .append(").");
+        } else {
+            message.append(" aucune vente ces 7 jours.");
+        }
+        if (prix.offres() > 0) {
+            message.append(" En ligne : ").append(prix.demandeMin().equals(prix.demandeMax()) ? prix.demandeMin()
+                    : prix.demandeMin() + " a " + prix.demandeMax()).append("/kg, ").append(prix.offres())
+                    .append(prix.offres() > 1 ? " offres." : " offre.");
+        }
+        return tronquer(message.toString());
+    }
+
+    public String aucunPrix(String produit) {
+        return tronquer(produit == null
+                ? "Pas encore de prix cette semaine. Envoie DEMANDES pour voir ce que les acheteurs cherchent."
+                : "Pas encore de prix pour " + produit + " cette semaine.");
+    }
+
+    public String resumePrix(List<PrixResume> prix) {
+        List<String> morceaux = new java.util.ArrayList<>();
+        int longueur = 0;
+        for (PrixResume p : prix) {
+            String morceau = p.produit() + " " + p.reference();
+            if (longueur + morceau.length() + 2 > LONGUEUR_MAXIMALE - 45) break;
+            morceaux.add(morceau);
+            longueur += morceau.length() + 2;
+        }
+        if (morceaux.isEmpty()) {
+            return aucunPrix(null);
+        }
+        return tronquer("Prix/kg du jour : " + String.join(", ", morceaux) + ". Detail : PRIX <produit>");
     }
 
     public String numeroInconnu() {

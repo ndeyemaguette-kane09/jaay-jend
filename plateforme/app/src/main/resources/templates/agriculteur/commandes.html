@@ -12,6 +12,7 @@
       <span class="corps-ligne">
         <span class="principal" th:text="${v.titre()} + ' pour ' + ${v.acheteur()}"></span>
         <span class="secondaire" th:text="'Livraison à ' + ${v.lieuLivraison()} + '. ' + (${v.transporteur() != null} ? 'Transporteur : ' + ${v.transporteur()} + '.' : 'Transporteur pas encore choisi.')"></span>
+        <a class="secondaire" th:href="@{/bons/{id}(id=${v.commande().id()})}">Bon de livraison</a>
       </span>
       <span class="corps-ligne a-droite">
         <span class="principal" th:text="${c.montant()}"></span>
@@ -27,6 +28,7 @@
       <span class="corps-ligne">
         <span class="principal" th:text="${v.titre()}"></span>
         <span class="secondaire" th:text="${v.acheteur()} + ', réf. ' + ${v.commande().reference()}"></span>
+        <a class="secondaire" th:href="@{/bons/{id}(id=${v.commande().id()})}">Bon de livraison</a>
       </span>
       <span class="corps-ligne a-droite">
         <span class="principal" th:text="${c.montant()}"></span>

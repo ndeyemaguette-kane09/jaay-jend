@@ -7,11 +7,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -27,6 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sn.agricol.acteurs.Acteur;
 import sn.agricol.acteurs.ServiceActeurs;
 import sn.agricol.app.photos.StockagePhotos;
+import sn.agricol.app.prix.ServicePrix;
 import sn.agricol.app.securite.ActeurCourant;
 import sn.agricol.app.transaction.ServiceTransaction;
 import sn.agricol.commande.Commande;
@@ -55,7 +52,6 @@ public class ControleurAgriculteur {
                            String prix, String etat, boolean reservee, long demandesOuvertes,
                            String pourAcheteur, boolean reponseRefusee) {}
 
-    public record PrixDuJour(String produit, String filiere, String prixMoyen, int nombreOffres) {}
 
     public record DemandeVue(Besoin besoin, String produit, String filiere, String image, String quoi,
                              String quantite, String prixVise, String prixUnite, String lieu, String fenetre,
@@ -74,11 +70,13 @@ public class ControleurAgriculteur {
     private final StockagePhotos stockagePhotos;
     private final ImagesProduits images;
     private final ActeurCourant acteurCourant;
+    private final ServicePrix servicePrix;
 
     public ControleurAgriculteur(ServiceMarche serviceMarche, ServiceCommande serviceCommande,
                                  ServiceActeurs serviceActeurs, ServiceTransaction serviceTransaction,
                                  PresentationCommandes presentation, StockagePhotos stockagePhotos,
-                                 ImagesProduits images, ActeurCourant acteurCourant) {
+                                 ImagesProduits images, ActeurCourant acteurCourant, ServicePrix servicePrix) {
+        this.servicePrix = servicePrix;
         this.images = images;
         this.serviceMarche = serviceMarche;
         this.serviceCommande = serviceCommande;
@@ -113,7 +111,7 @@ public class ControleurAgriculteur {
         modele.addAttribute("zone", moi.zone());
         modele.addAttribute("propositions", serviceCommande.propositionsEnAttenteDuProducteur(moi.id()).stream()
                 .map(this::vueProposition).toList());
-        modele.addAttribute("prixDuJour", prixDuJour());
+        modele.addAttribute("prixDuJour", LignePrix.depuis(servicePrix.duJour()));
         modele.addAttribute("offres", offres);
         modele.addAttribute("demandesOuvertes", demandesOuvertes.size());
         modele.addAttribute("quelquesDemandes", demandesOuvertes.stream().limit(3).map(b -> vueDemande(b, moi)).toList());
@@ -314,23 +312,6 @@ public class ControleurAgriculteur {
         return new OffreVue(offre, offre.filiere().libelle(), offre.filiere().name().toLowerCase(),
                 images.offre(offre), Affichage.quantite(offre), Affichage.prixUnite(offre), etat, reservee, demandes,
                 pourAcheteur, offre.reponseRefusee());
-    }
-
-    private List<PrixDuJour> prixDuJour() {
-        Map<Filiere, List<Offre>> parFiliere = new EnumMap<>(Filiere.class);
-        for (Offre offre : serviceMarche.offresDisponibles()) {
-            parFiliere.computeIfAbsent(offre.filiere(), f -> new ArrayList<>()).add(offre);
-        }
-        List<PrixDuJour> prix = new ArrayList<>();
-        parFiliere.forEach((filiere, offres) -> {
-            BigDecimal total = offres.stream().map(o -> o.prixDemandeParKg().valeur())
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            Fcfa moyenne = Fcfa.de(total.divide(BigDecimal.valueOf(offres.size()), 0, RoundingMode.HALF_UP));
-            prix.add(new PrixDuJour(filiere.libelle(), filiere.name().toLowerCase(), Affichage.fcfa(moyenne),
-                    offres.size()));
-        });
-        prix.sort(Comparator.comparing(PrixDuJour::nombreOffres).reversed());
-        return prix;
     }
 
     private static String depuis(Instant instant) {

@@ -70,4 +70,28 @@ class RedacteurMessagesTest {
         assertTrue(message.contains("A42"));
         assertTrue(message.length() <= RedacteurMessages.LONGUEUR_MAXIMALE);
     }
+
+    @Test
+    @DisplayName("l'aide tient dans un SMS sans être coupée")
+    void lAideNEstPasCoupee() {
+        assertTrue(redacteur.aide().endsWith("SAC50 9000"));
+    }
+
+    @Test
+    void lePrixDUnProduit() {
+        String message = redacteur.prix(new RedacteurMessages.PrixResume("oignon", "220 F", "5 t", "180 F", "210 F", 6));
+        assertEquals("Prix oignon : vendu 220 F/kg ces 7 jours (5 t). En ligne : 180 F a 210 F/kg, 6 offres.", message);
+    }
+
+    @Test
+    void leResumeDesPrixTientDansUnSms() {
+        java.util.List<RedacteurMessages.PrixResume> prix = new java.util.ArrayList<>();
+        for (String produit : new String[] {"oignon", "tomate", "pomme de terre", "arachide", "piment", "maïs"}) {
+            prix.add(new RedacteurMessages.PrixResume(produit, "1 250 F", "3 t", "1 200 F", "1 300 F", 3));
+        }
+        String resume = redacteur.resumePrix(prix);
+        assertTrue(resume.startsWith("Prix/kg du jour : oignon 1 250 F"));
+        assertTrue(resume.endsWith("Detail : PRIX <produit>"));
+        assertTrue(TexteSms.longueur(resume) <= RedacteurMessages.LONGUEUR_MAXIMALE);
+    }
 }

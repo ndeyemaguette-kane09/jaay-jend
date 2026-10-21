@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="lignes(lignes)">
+  <li th:each="x : ${lignes}">
+    <div class="ligne-prix">
+      <span class="nom" th:text="${x.produit()}"></span>
+      <span class="points" aria-hidden="true"></span>
+      <span class="montant"><span th:text="${x.prix()}"></span><small> le kilo</small></span>
+    </div>
+    <div class="sous-ligne">
+      <span th:text="${x.detail()}"></span>
+      <span th:if="${x.fourchette()}" th:text="${x.fourchette()}"></span>
+    </div>
+  </li>
+</th:block>
+</body>
+</html>

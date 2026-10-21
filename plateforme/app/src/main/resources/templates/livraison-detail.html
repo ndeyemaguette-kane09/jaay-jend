@@ -4,7 +4,8 @@
 <body>
 <main class="mobile">
   <h1 th:text="${detail.vue().titre()}"></h1>
-  <p class="aide">Référence <span class="mono" th:text="${detail.vue().commande().reference()}"></span></p>
+  <p class="aide">Référence <span class="mono" th:text="${detail.vue().commande().reference()}"></span>
+    · <a th:href="@{/bons/{id}(id=${detail.vue().commande().id()})}">Bon de livraison</a></p>
   <p class="resume">
     <span class="etat" th:classappend="'statut-' + ${detail.vue().commande().statut().name().toLowerCase()}"
           th:text="${detail.vue().commande().statut().libelle()}"></span>

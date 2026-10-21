@@ -13,7 +13,7 @@ import sn.agricol.app.securite.AccesRefuseException;
 @ControllerAdvice(assignableTypes = {ControleurBesoins.class, ControleurTableauDeBord.class,
         ControleurCommandes.class, ControleurActeurs.class, ControleurLivraisons.class, ControleurRelais.class,
         ControleurAgriculteur.class, ControleurProfil.class, ControleurNotifications.class,
-        ControleurInscriptionsAdmin.class})
+        ControleurInscriptionsAdmin.class, ControleurBonLivraison.class})
 public class GestionnaireErreurs {
 
     private static final Logger JOURNAL = LoggerFactory.getLogger(GestionnaireErreurs.class);

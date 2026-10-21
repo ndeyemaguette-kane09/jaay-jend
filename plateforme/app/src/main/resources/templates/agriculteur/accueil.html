@@ -78,19 +78,8 @@
 
   <section class="ardoise">
     <h2>Prix du jour sur Jaay-Jënd</h2>
-    <p class="vide" th:if="${prixDuJour.isEmpty()}">Aucune offre en ligne aujourd'hui.</p>
-    <ul th:unless="${prixDuJour.isEmpty()}">
-      <li th:each="x : ${prixDuJour}">
-        <div class="ligne-prix">
-          <span class="nom" th:text="${x.produit()}"></span>
-          <span class="points" aria-hidden="true"></span>
-          <span class="montant"><span th:text="${x.prixMoyen()}"></span><small> le kilo</small></span>
-        </div>
-        <div class="sous-ligne">
-          <span th:text="'moyenne de ' + ${x.nombreOffres()} + (${x.nombreOffres() > 1} ? ' offres' : ' offre')"></span>
-        </div>
-      </li>
-    </ul>
+    <p class="vide" th:if="${prixDuJour.isEmpty()}">Pas encore de prix cette semaine.</p>
+    <ul th:unless="${prixDuJour.isEmpty()}" th:insert="~{fragments/prix :: lignes(${prixDuJour})}"></ul>
   </section>
 
   <div class="chiffres-ligne">

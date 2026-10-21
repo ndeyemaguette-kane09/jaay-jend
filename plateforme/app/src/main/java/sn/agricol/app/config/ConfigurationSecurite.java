@@ -67,7 +67,7 @@ public class ConfigurationSecurite {
         http
             .authorizeHttpRequests(acces -> {
                 acces.requestMatchers("/connexion", "/inscription", "/inscription/**", "/mot-de-passe",
-                        "/mot-de-passe/**", "/erreur", "/style.css", "/app.js",
+                        "/mot-de-passe/**", "/prix", "/erreur", "/style.css", "/app.js",
                         "/htmx.min.js", "/manifest.json", "/sw.js", "/hors-ligne.html", "/icones/**",
                         "/images/**").permitAll();
                 acces.requestMatchers("/sms/**").permitAll();

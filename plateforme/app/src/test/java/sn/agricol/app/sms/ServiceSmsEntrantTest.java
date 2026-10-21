@@ -18,6 +18,7 @@ import org.springframework.transaction.TransactionStatus;
 import sn.agricol.acteurs.Acteur;
 import sn.agricol.acteurs.Role;
 import sn.agricol.acteurs.ServiceActeurs;
+import sn.agricol.app.prix.ServicePrix;
 import sn.agricol.app.transaction.ServiceTransaction;
 import sn.agricol.marche.ServiceMarche;
 import sn.agricol.notification.domaine.AnalyseurSmsEntrant;
@@ -40,7 +41,7 @@ class ServiceSmsEntrantTest {
     void preparer() {
         when(gestionnaire.getTransaction(any())).thenReturn(etat);
         service = new ServiceSmsEntrant(new AnalyseurSmsEntrant(), new RedacteurMessages(), passerelle,
-                serviceActeurs, mock(ServiceMarche.class), serviceTransaction, gestionnaire);
+                serviceActeurs, mock(ServiceMarche.class), serviceTransaction, gestionnaire, mock(ServicePrix.class));
     }
 
     @Test

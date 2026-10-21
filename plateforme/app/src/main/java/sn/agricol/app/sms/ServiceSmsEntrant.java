@@ -13,16 +13,21 @@ import org.springframework.transaction.support.TransactionTemplate;
 import sn.agricol.acteurs.Acteur;
 import sn.agricol.acteurs.Role;
 import sn.agricol.acteurs.ServiceActeurs;
+import sn.agricol.app.prix.ServicePrix;
 import sn.agricol.app.transaction.ServiceTransaction;
+import sn.agricol.app.web.Affichage;
 import sn.agricol.marche.Besoin;
 import sn.agricol.marche.Offre;
 import sn.agricol.marche.ServiceMarche;
 import sn.agricol.marche.domaine.LieuConnu;
+import sn.agricol.marche.domaine.ReleveDesPrix;
 import sn.agricol.notification.domaine.AnalyseurSmsEntrant;
 import sn.agricol.notification.domaine.CommandeSms;
 import sn.agricol.notification.domaine.PasserelleSms;
 import sn.agricol.notification.domaine.RedacteurMessages;
 import sn.agricol.shared.Fcfa;
+import sn.agricol.shared.Filiere;
+import sn.agricol.shared.Kilogrammes;
 import sn.agricol.shared.NumeroTelephone;
 import sn.agricol.shared.Qualite;
 import sn.agricol.shared.UniteTerrain;
@@ -40,11 +45,12 @@ public class ServiceSmsEntrant {
     private final ServiceMarche serviceMarche;
     private final ServiceTransaction serviceTransaction;
     private final TransactionTemplate transaction;
+    private final ServicePrix servicePrix;
 
     public ServiceSmsEntrant(AnalyseurSmsEntrant analyseur, RedacteurMessages redacteur,
                              PasserelleSms passerelle, ServiceActeurs serviceActeurs,
                              ServiceMarche serviceMarche, ServiceTransaction serviceTransaction,
-                             PlatformTransactionManager gestionnaireTransactions) {
+                             PlatformTransactionManager gestionnaireTransactions, ServicePrix servicePrix) {
         this.analyseur = analyseur;
         this.redacteur = redacteur;
         this.passerelle = passerelle;
@@ -52,6 +58,7 @@ public class ServiceSmsEntrant {
         this.serviceMarche = serviceMarche;
         this.serviceTransaction = serviceTransaction;
         this.transaction = new TransactionTemplate(gestionnaireTransactions);
+        this.servicePrix = servicePrix;
     }
 
     /**
@@ -115,7 +122,29 @@ public class ServiceSmsEntrant {
             exigerProducteur(acteur);
             return serviceTransaction.repondreParSms(reponse.codeProposition(), reponse.accepte(), acteur.id());
         }
-        return "Consultation des prix non encore ouverte.";
+        if (commande instanceof CommandeSms.ConsulterPrix consultation) {
+            return prix(consultation.filiere());
+        }
+        return redacteur.aide();
+    }
+
+    private String prix(Filiere filiere) {
+        if (filiere == null) {
+            List<RedacteurMessages.PrixResume> releve = servicePrix.duJour().stream().map(ServiceSmsEntrant::resume)
+                    .toList();
+            return releve.isEmpty() ? redacteur.aucunPrix(null) : redacteur.resumePrix(releve);
+        }
+        return servicePrix.duJour(filiere).map(p -> redacteur.prix(resume(p)))
+                .orElseGet(() -> redacteur.aucunPrix(filiere.libelle()));
+    }
+
+    private static RedacteurMessages.PrixResume resume(ReleveDesPrix.PrixProduit prix) {
+        return new RedacteurMessages.PrixResume(prix.filiere().libelle(),
+                prix.aDesVentes() ? Affichage.fcfa(prix.prixPaye()) : null,
+                prix.aDesVentes() ? Affichage.kg(Kilogrammes.de(prix.kilosVendus())) : null,
+                prix.aDesOffres() ? Affichage.fcfa(prix.prixDemandeMinimum()) : null,
+                prix.aDesOffres() ? Affichage.fcfa(prix.prixDemandeMaximum()) : null,
+                prix.nombreOffres());
     }
 
     private List<String> demandesPour(Acteur producteur, CommandeSms.ConsulterDemandes consultation) {

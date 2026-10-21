@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="'Bon de livraison ' + ${commande.reference()} + ' - Jaay-Jënd'">Bon de livraison</title>
+  <link rel="icon" type="image/png" th:href="@{/icones/favicon.png}">
+  <script th:src="@{/app.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="page-bon">
+  <div class="actions-bon">
+    <a class="bouton discret" th:href="@{${retour}}">Retour</a>
+    <button type="button" data-imprimer>Imprimer ou enregistrer en PDF</button>
+  </div>
+
+  <main class="bon">
+    <header>
+      <img th:src="@{/images/logo.png}" alt="Jaay-Jënd">
+      <div>
+        <h1>Bon de livraison</h1>
+        <p>Commande <strong class="mono" th:text="${commande.reference()}"></strong></p>
+        <p th:if="${!confirmeeLe.isEmpty()}" th:text="'Confirmée le ' + ${confirmeeLe}"></p>
+      </div>
+    </header>
+
+    <section class="parties">
+      <div>
+        <h2>Vendeur</h2>
+        <p th:text="${vue.producteur()}"></p>
+        <p th:text="${vue.telephoneProducteur()}"></p>
+        <p th:text="'Enlèvement : ' + ${vue.lieuEnlevement()}"></p>
+      </div>
+      <div>
+        <h2>Acheteur</h2>
+        <p th:text="${vue.acheteur()}"></p>
+        <p th:text="${vue.telephoneAcheteur()}"></p>
+        <p th:text="'Livraison : ' + ${vue.lieuLivraison()}"></p>
+      </div>
+      <div>
+        <h2>Transporteur</h2>
+        <p th:text="${vue.transporteur() != null} ? ${vue.transporteur()} : 'Pas encore choisi'"></p>
+        <p th:text="'Fenêtre : du ' + ${vue.fenetreDebut()} + ' au ' + ${vue.fenetreFin()}"></p>
+      </div>
+    </section>
+
+    <table class="lignes-bon">
+      <thead>
+        <tr><th>Produit</th><th>Quantité</th><th th:if="${avecPrix}">Prix au kilo</th><th th:if="${avecPrix}">Montant</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td th:text="${vue.produit()}"></td>
+          <td th:text="${@format.kg(commande.quantite())}"></td>
+          <td th:if="${avecPrix}" th:text="${@format.fcfa(commande.prixParKg())}"></td>
+          <td th:if="${avecPrix}" th:text="${@format.fcfa(commande.montantInitial())}"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <section class="reception" th:if="${commande.poidsConforme() != null}">
+      <h2>Réception</h2>
+      <p th:text="'Constatée le ' + ${constateeLe}"></p>
+      <p th:text="'En bon état : ' + ${@format.kg(commande.poidsConforme())} + ' · Rebut : ' + ${@format.kg(commande.poidsRebute())}"></p>
+      <p th:if="${avecPrix and commande.montantDu() != null}">Montant dû : <strong th:text="${@format.fcfa(commande.montantDu())}"></strong></p>
+    </section>
+
+    <p class="statut-bon">Statut : <strong th:text="${commande.statut().libelle()}"></strong>
+      <span th:if="${!vue.livreeLe().isEmpty()}" th:text="' · livrée le ' + ${vue.livreeLe()}"></span>
+      <span th:if="${receptionnaire}" th:text="' · reçue par ' + ${receptionnaire}"></span>
+    </p>
+
+    <section class="signatures">
+      <div><span>Signature du vendeur</span></div>
+      <div><span>Signature du transporteur</span></div>
+      <div><span>Signature de l'acheteur</span></div>
+    </section>
+  </main>
+</body>
+</html>

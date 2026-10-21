@@ -11,6 +11,10 @@ function ajusterContenant(select) {
   if (prix) prix.textContent = prix.dataset.debut + ' ' + choix.dataset.indefini + ' ' + choix.dataset.singulier + ', en francs';
 }
 
+document.addEventListener('click', (evenement) => {
+  if (evenement.target.closest('[data-imprimer]')) window.print();
+});
+
 document.addEventListener('change', (evenement) => {
   if (evenement.target.matches('[data-contenant]')) ajusterContenant(evenement.target);
   if (evenement.target.matches('[data-envoi-auto]')) evenement.target.form.submit();
