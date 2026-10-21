@@ -49,6 +49,11 @@ messagerie:
     url: ${SMS_ANDROID_URL:}
     utilisateur: ${SMS_ANDROID_UTILISATEUR:}
     mot-de-passe: ${SMS_ANDROID_MOT_DE_PASSE:}
+  orange:
+    identifiant: ${SMS_ORANGE_IDENTIFIANT:}
+    secret: ${SMS_ORANGE_SECRET:}
+    numero-expediteur: ${SMS_ORANGE_NUMERO:2210000}
+    nom-expediteur: ${SMS_ORANGE_NOM:}
 
 logging:
   level:
