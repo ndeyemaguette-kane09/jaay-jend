@@ -37,6 +37,11 @@ agricol:
     intervalle-ms: 2000
   preuves:
     dossier: ${PREUVES_DOSSIER:./donnees/preuves}
+  push:
+    cle-publique: ${PUSH_CLE_PUBLIQUE:}
+    cle-privee: ${PUSH_CLE_PRIVEE:}
+    fichier-cles: ${PUSH_FICHIER_CLES:./donnees/cles-push.properties}
+    contact: ${PUSH_CONTACT:mailto:contact@jaay-jend.sn}
 
 logging:
   level:

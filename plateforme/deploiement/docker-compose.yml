@@ -37,6 +37,7 @@ services:
       ADMIN_MOT_DE_PASSE: ${ADMIN_MOT_DE_PASSE:-}
       SMS_ENTRANT_CLE: ${SMS_ENTRANT_CLE:?}
       SMS_ANDROID_CLE: ${SMS_ANDROID_CLE:-}
+      PUSH_CONTACT: mailto:${EMAIL_ADMIN:?}
       JAVA_TOOL_OPTIONS: -Xmx512m -XX:+ExitOnOutOfMemoryError
     volumes:
       - donnees-app:/app/donnees

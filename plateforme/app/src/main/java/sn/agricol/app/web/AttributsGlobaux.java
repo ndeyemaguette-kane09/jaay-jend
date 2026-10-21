@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import sn.agricol.acteurs.ServiceActeurs;
 import sn.agricol.app.securite.ActeurAuthentifie;
 import sn.agricol.notification.ServiceNotifications;
+import sn.agricol.notification.push.ServicePush;
 
 @ControllerAdvice
 public class AttributsGlobaux {
@@ -16,12 +17,19 @@ public class AttributsGlobaux {
     private final boolean modeLocal;
     private final ServiceNotifications serviceNotifications;
     private final ServiceActeurs serviceActeurs;
+    private final ServicePush servicePush;
 
     public AttributsGlobaux(Environment environnement, ServiceNotifications serviceNotifications,
-                            ServiceActeurs serviceActeurs) {
+                            ServiceActeurs serviceActeurs, ServicePush servicePush) {
         this.modeLocal = environnement.matchesProfiles("local");
         this.serviceNotifications = serviceNotifications;
         this.serviceActeurs = serviceActeurs;
+        this.servicePush = servicePush;
+    }
+
+    @ModelAttribute("clePush")
+    public String clePush() {
+        return servicePush.clePublique();
     }
 
     @ModelAttribute("nomAffiche")

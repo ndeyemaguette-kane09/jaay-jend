@@ -11,4 +11,6 @@ public interface DepotNotifications extends JpaRepository<Notification, UUID> {
     List<Notification> findTop50ByDestinataireIdOrderByCreeeLeDesc(UUID destinataireId);
 
     List<Notification> findByDestinataireIdAndLueFalse(UUID destinataireId);
+
+    List<Notification> findTop50ByPushTraiteLeIsNullOrderByCreeeLeAsc();
 }

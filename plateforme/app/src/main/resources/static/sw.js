@@ -1,4 +1,4 @@
-const VERSION = 'jaay-jend-v2-5';
+const VERSION = 'jaay-jend-v2-6';
 const PAGES = 'jaay-jend-pages';
 const RESSOURCES = [
   '/style.css',
@@ -77,4 +77,33 @@ self.addEventListener('message', (evenement) => {
   if (evenement.data === 'oublier-pages') {
     evenement.waitUntil(caches.delete(PAGES));
   }
+});
+
+self.addEventListener('push', (evenement) => {
+  let donnees = {};
+  try { donnees = evenement.data ? evenement.data.json() : {}; } catch (e) { donnees = {}; }
+  evenement.waitUntil(self.registration.showNotification(donnees.titre || 'Jaay-Jënd', {
+    body: donnees.texte || '',
+    icon: '/icones/icone-192.png',
+    badge: '/icones/icone-192.png',
+    lang: 'fr',
+    data: { lien: donnees.lien || '/notifications' }
+  }));
+});
+
+self.addEventListener('notificationclick', (evenement) => {
+  evenement.notification.close();
+  const lien = new URL((evenement.notification.data && evenement.notification.data.lien) || '/notifications',
+    self.location.origin);
+  if (lien.origin !== self.location.origin) return;
+  evenement.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((fenetres) => {
+      for (const fenetre of fenetres) {
+        if ('navigate' in fenetre && 'focus' in fenetre) {
+          return fenetre.navigate(lien.href).then((ouverte) => (ouverte || fenetre).focus());
+        }
+      }
+      return self.clients.openWindow(lien.href);
+    })
+  );
 });

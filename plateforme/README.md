@@ -125,6 +125,13 @@ Sans fichier `telephone.env`, les SMS restent dans le simulateur.
 - `/sms/android` vérifie la signature HMAC du téléphone, valable 5 minutes.
 - Les photos déposées sont réencodées, sans leurs métadonnées.
 
+## Téléphone : hors ligne et alertes
+
+- Le transporteur peut ouvrir une livraison déjà consultée sans réseau, prendre les photos et faire signer. La livraison reste sur le téléphone et part toute seule au retour du réseau.
+- Les alertes du site peuvent arriver sur le téléphone (bouton dans Alertes). Sur iPhone, il faut d'abord ajouter Jaay-Jënd à l'écran d'accueil (iOS 16.4 ou plus).
+- Les clés des alertes sont créées au premier démarrage dans `donnees/cles-push.properties`. Ne pas les perdre : les changer désabonne tous les téléphones. Elles sont dans la sauvegarde de nuit.
+- Le serveur n'envoie les alertes qu'aux services de push connus (Google, Mozilla, Apple, Microsoft).
+
 ## Architecture
 
 Une demande de SMS est enregistrée dans la table outbox, dans la même transaction que l'action qui la provoque. Le relais la publie sur RabbitMQ (échange `agricol.evenements`, clé `sms.a-envoyer`). La messagerie la lit dans la file `messagerie.sms`, l'envoie, et garde son identifiant pour ne jamais l'envoyer deux fois. Après 5 essais ratés, le message part dans `messagerie.sms.echecs`.

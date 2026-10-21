@@ -33,6 +33,9 @@ public class Notification {
     @Column(nullable = false)
     private boolean lue;
 
+    @Column(name = "push_traite_le")
+    private Instant pushTraiteLe;
+
     protected Notification() {}
 
     public Notification(UUID destinataireId, String texte, String lien) {
@@ -53,4 +56,6 @@ public class Notification {
     public String quand() { return QUAND.format(creeeLe); }
 
     public void marquerLue() { this.lue = true; }
+
+    public void marquerPushTraite(Instant maintenant) { this.pushTraiteLe = maintenant; }
 }

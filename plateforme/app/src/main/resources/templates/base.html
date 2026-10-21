@@ -10,6 +10,9 @@
   <link rel="manifest" th:href="@{/manifest.json}">
   <link rel="icon" type="image/png" th:href="@{/icones/favicon.png}">
   <link rel="apple-touch-icon" th:href="@{/icones/icone-180.png}">
+  <meta name="_csrf" th:content="${_csrf?.token}">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+  <meta name="cle-push" th:content="${clePush}">
   <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
   <script th:src="@{/htmx.min.js}" defer></script>
   <script th:src="@{/app.js}" defer></script>

@@ -4,6 +4,10 @@
 <body>
 <main class="mobile">
   <h1>Alertes</h1>
+  <div class="alertes-telephone" data-alertes-telephone hidden>
+    <button type="button" data-activer hidden>Recevoir les alertes sur ce téléphone</button>
+    <p class="aide" data-etat></p>
+  </div>
   <p class="vide" th:if="${jours.isEmpty()}">Rien de neuf. Tu seras prévenu ici dès que quelqu'un te répond ou qu'une commande avance.</p>
 
   <section th:each="j : ${jours}" class="jour-alertes">
