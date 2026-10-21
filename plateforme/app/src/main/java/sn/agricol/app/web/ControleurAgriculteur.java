@@ -36,6 +36,7 @@ import sn.agricol.marche.ServiceMarche;
 import sn.agricol.marche.StatutBesoin;
 import sn.agricol.marche.StatutOffre;
 import sn.agricol.marche.domaine.LieuConnu;
+import sn.agricol.marche.domaine.Peremption;
 import sn.agricol.shared.Fcfa;
 import sn.agricol.shared.Filiere;
 import sn.agricol.shared.Qualite;
@@ -50,7 +51,7 @@ public class ControleurAgriculteur {
 
     public record OffreVue(Offre offre, String produit, String filiere, String image, String quantite,
                            String prix, String etat, boolean reservee, long demandesOuvertes,
-                           String pourAcheteur, boolean reponseRefusee) {}
+                           String pourAcheteur, boolean reponseRefusee, String aVendreAvant, boolean aEcouler) {}
 
 
     public record DemandeVue(Besoin besoin, String produit, String filiere, String image, String quoi,
@@ -309,9 +310,10 @@ public class ControleurAgriculteur {
         long demandes = demandesOuvertes.stream().filter(b -> b.filiere() == offre.filiere()).count();
         String pourAcheteur = offre.besoinId() == null || offre.reponseRefusee() ? null
                 : serviceActeurs.parId(serviceMarche.besoin(offre.besoinId()).acheteurId()).nom();
+        boolean aEcouler = !reservee && offre.peremption(LocalDate.now(DAKAR)) != Peremption.Etat.FRAIS;
         return new OffreVue(offre, offre.filiere().libelle(), offre.filiere().name().toLowerCase(),
                 images.offre(offre), Affichage.quantite(offre), Affichage.prixUnite(offre), etat, reservee, demandes,
-                pourAcheteur, offre.reponseRefusee());
+                pourAcheteur, offre.reponseRefusee(), Affichage.dateCourte(offre.aVendreAvant()), aEcouler);
     }
 
     private static String depuis(Instant instant) {

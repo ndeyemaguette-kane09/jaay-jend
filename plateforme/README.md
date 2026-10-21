@@ -108,6 +108,7 @@ Sans fichier `telephone.env`, les SMS restent dans le simulateur.
 - L'annulation est libre jusqu'à l'affectation du transport, ensuite elle coûte 10 points de fiabilité à l'agriculteur.
 - Fiabilité : 70 % historique, 30 % dernière livraison, 50 au départ.
 - Photos et signature sont obligatoires pour déclarer une livraison.
+- Péremption : une offre se garde le nombre de jours de sa filière (tomate 5, piment 10, pomme de terre 60, oignon 120, arachide et maïs 180, valeurs à confirmer avec le terrain) à partir du jour où elle est prête. L'agriculteur est alerté une fois, un quart de la durée avant la fin (entre 1 et 7 jours). Passé la date, l'offre disponible est retirée de la vente (statut `PERIMEE`). Vérification toutes les heures (`agricol.peremption.intervalle-ms`).
 - Un SMS fait au plus 160 caractères, en alphabet GSM : les caractères comme ë, ç ou … sont remplacés avant l'envoi.
 - Tout SMS reçu d'un numéro valide obtient une réponse, même si l'action est refusée.
 

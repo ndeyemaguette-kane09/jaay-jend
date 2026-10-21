@@ -210,6 +210,11 @@ public class ServiceTransaction {
                 + " soldée : " + commande.montantDu() + " te sont dus.");
     }
 
+    @Transactional
+    public void informerProducteur(UUID producteurId, String message) {
+        informer(serviceActeurs.parId(producteurId), message);
+    }
+
     private void informer(Acteur producteur, String message) {
         if (producteur.peutSeConnecter()) {
             notifications.creer(producteur.id(), message, "/agriculteur/commandes");

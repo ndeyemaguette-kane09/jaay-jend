@@ -53,6 +53,8 @@
         <span th:text="${o.quantite()}"></span>
         <span th:text="${o.prix()}"></span>
         <span class="etat-vitrine" th:text="${o.pourAcheteur() != null} ? 'Réponse à ' + ${o.pourAcheteur()} : ${o.etat()}"></span>
+        <span class="peremption" th:unless="${o.reservee()}" th:classappend="${o.aEcouler()} ? 'urgent'"
+              th:text="'À vendre avant le ' + ${o.aVendreAvant()}"></span>
       </div>
     </article>
   </div>

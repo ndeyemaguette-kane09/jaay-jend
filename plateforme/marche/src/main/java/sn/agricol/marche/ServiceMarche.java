@@ -147,6 +147,20 @@ public class ServiceMarche {
     }
 
     @Transactional
+    public Offre perimer(UUID offreId) {
+        Offre offre = offre(offreId);
+        offre.perimer();
+        return offre;
+    }
+
+    @Transactional
+    public Offre noterAlertePeremption(UUID offreId, Instant maintenant) {
+        Offre offre = offre(offreId);
+        offre.noterAlertePeremption(maintenant);
+        return offre;
+    }
+
+    @Transactional
     public Offre liberer(UUID offreId) {
         Offre offre = offre(offreId);
         offre.liberer();

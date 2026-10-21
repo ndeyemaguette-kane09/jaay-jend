@@ -967,3 +967,6 @@ form.appel .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
   .actions-bon { display: none; }
   .bon { margin: 0; border: none; padding: 0; max-width: none; }
 }
+
+.peremption { font-size: 0.85rem; color: var(--discret); }
+.peremption.urgent { color: var(--rouge); font-weight: 650; }

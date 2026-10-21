@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 import sn.agricol.marche.domaine.Lieu;
+import sn.agricol.marche.domaine.Peremption;
 import sn.agricol.marche.domaine.PropositionOffre;
 import sn.agricol.shared.Contenant;
 import sn.agricol.shared.Fcfa;
@@ -70,6 +71,9 @@ public class Offre implements PropositionOffre {
     @Column(name = "cree_le", nullable = false)
     private Instant creeLe;
 
+    @Column(name = "alerte_peremption_le")
+    private Instant alertePeremptionLe;
+
     @Column(name = "besoin_id")
     private UUID besoinId;
 
@@ -121,6 +125,21 @@ public class Offre implements PropositionOffre {
     }
 
     public void liberer() { this.statut = StatutOffre.DISPONIBLE; }
+
+    public LocalDate aVendreAvant() { return Peremption.limite(filiere, disponibleLe); }
+
+    public Peremption.Etat peremption(LocalDate aujourdHui) { return Peremption.etat(filiere, disponibleLe, aujourdHui); }
+
+    public boolean alertePeremptionEnvoyee() { return alertePeremptionLe != null; }
+
+    public void noterAlertePeremption(Instant maintenant) { this.alertePeremptionLe = maintenant; }
+
+    public void perimer() {
+        if (statut != StatutOffre.DISPONIBLE) {
+            throw new IllegalStateException("seule une offre disponible peut être retirée pour péremption");
+        }
+        this.statut = StatutOffre.PERIMEE;
+    }
 
     public UUID besoinId() { return besoinId; }
 
