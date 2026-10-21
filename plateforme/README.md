@@ -111,6 +111,10 @@ Sans fichier `telephone.env`, les SMS restent dans le simulateur.
 ## Sécurité
 
 - Connexion par numéro et mot de passe (BCrypt). 5 échecs en 15 minutes bloquent le numéro 15 minutes.
+- Inscription et mot de passe oublié : un code à 6 chiffres est envoyé par SMS, valable 10 minutes, 5 essais. Aucun compte n'est créé ou modifié avant le bon code. Ensuite l'admin valide l'inscription.
+- Limites par adresse IP : 20 connexions par quart d'heure, 10 demandes de code par heure, 120 SMS entrants par minute. Réglables avec `agricol.limites.connexions-par-quart-heure`, `agricol.limites.codes-sms-par-heure` et `agricol.limites.sms-entrants-par-minute`.
+- L'admin peut changer le numéro d'un compte. L'ancien et le nouveau numéro reçoivent un SMS.
+- L'agent relais n'agit que pour les agriculteurs sans accès web.
 - Chaque rôle n'a accès qu'à ses pages, et l'accès est vérifié sur chaque action.
 - En-têtes envoyés : CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy.
 - `/sms/entrant` exige l'en-tête `X-Cle-Passerelle` hors profil local.

@@ -37,7 +37,7 @@
   <div class="tableau">
     <table>
       <thead>
-        <tr><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Zone</th><th>Accès</th><th>Compte</th><th>Fiabilité</th></tr>
+        <tr><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Zone</th><th>Accès</th><th>Compte</th><th>Fiabilité</th><th></th></tr>
       </thead>
       <tbody>
         <tr th:each="a : ${acteurs}">
@@ -48,6 +48,15 @@
           <td th:text="${a.peutSeConnecter()} ? 'web + SMS' : 'SMS'"></td>
           <td><span class="etat" th:classappend="${a.estActif()} ? '' : 'attente'" th:text="${a.statutCompte().libelle()}"></span></td>
           <td th:text="${a.indiceFiabilite()}"></td>
+          <td>
+            <details class="changer-numero">
+              <summary>Changer le numéro</summary>
+              <form th:action="@{/acteurs/{id}/telephone(id=${a.id()})}" method="post">
+                <input type="tel" name="telephone" inputmode="tel" placeholder="Nouveau numéro" required>
+                <button type="submit">Changer</button>
+              </form>
+            </details>
+          </td>
         </tr>
       </tbody>
     </table>

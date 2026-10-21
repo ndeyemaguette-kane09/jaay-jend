@@ -16,6 +16,7 @@ import sn.agricol.acteurs.Acteur;
 import sn.agricol.acteurs.CanalContact;
 import sn.agricol.acteurs.Role;
 import sn.agricol.acteurs.ServiceActeurs;
+import sn.agricol.app.securite.AccesRefuseException;
 import sn.agricol.app.securite.ActeurCourant;
 import sn.agricol.app.transaction.ServiceTransaction;
 import sn.agricol.marche.Offre;
@@ -84,6 +85,7 @@ public class ControleurRelais {
     public String changerCanal(@PathVariable("id") UUID id, @RequestParam("canal") CanalContact canal,
                                RedirectAttributes attributs) {
         try {
+            exigerProducteurSansAccesWeb(id);
             Acteur producteur = serviceActeurs.changerCanal(id, canal);
             attributs.addFlashAttribute("message",
                     producteur.nom() + " sera désormais contacté par : " + canal.libelle().toLowerCase() + ".");
@@ -95,10 +97,7 @@ public class ControleurRelais {
 
     @GetMapping("/producteurs/{id}/offre")
     public String formulaireOffre(@PathVariable("id") UUID id, Model modele) {
-        Acteur producteur = serviceActeurs.parId(id);
-        if (producteur.role() != Role.PRODUCTEUR) {
-            throw new IllegalArgumentException("cet acteur n'est pas un producteur");
-        }
+        Acteur producteur = exigerProducteurSansAccesWeb(id);
         modele.addAttribute("producteur", producteur);
         modele.addAttribute("filieres", Filiere.values());
         modele.addAttribute("contenants", Contenant.values());
@@ -155,6 +154,21 @@ public class ControleurRelais {
             attributs.addFlashAttribute("erreur", e.getMessage());
         }
         return "redirect:/relais";
+    }
+
+    /**
+     * L'agent relais agit pour les agriculteurs sans accès web. Un agriculteur qui a son accès web gère
+     * lui-même ses offres et sa façon d'être contacté.
+     */
+    private Acteur exigerProducteurSansAccesWeb(UUID id) {
+        Acteur producteur = serviceActeurs.parId(id);
+        if (producteur.role() != Role.PRODUCTEUR) {
+            throw new AccesRefuseException("cet acteur n'est pas un agriculteur");
+        }
+        if (producteur.peutSeConnecter()) {
+            throw new AccesRefuseException("cet agriculteur utilise l'application, il gère lui-même ses offres");
+        }
+        return producteur;
     }
 
     private AppelVue vue(TacheAppel tache) {

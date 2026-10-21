@@ -169,6 +169,19 @@ public class ServiceActeurs {
                 .orElseThrow(() -> new IllegalStateException("acteur inconnu : " + acteurId));
     }
 
+    @Transactional
+    public Acteur changerTelephone(UUID acteurId, NumeroTelephone nouveau) {
+        Acteur acteur = parId(acteurId);
+        if (acteur.telephone().equals(nouveau)) {
+            throw new IllegalArgumentException("c'est déjà son numéro");
+        }
+        if (depot.findByTelephone(nouveau.format()).isPresent()) {
+            throw new IllegalStateException("ce numéro est déjà utilisé par un autre compte");
+        }
+        acteur.changerTelephone(nouveau);
+        return acteur;
+    }
+
     @Transactional(readOnly = true)
     public Optional<Acteur> chercherParTelephone(NumeroTelephone telephone) {
         return depot.findByTelephone(telephone.format());

@@ -78,6 +78,8 @@ public class Acteur {
 
     public void changerCanal(CanalContact canal) { this.canalContact = canal; }
 
+    public void changerTelephone(NumeroTelephone nouveau) { this.telephone = nouveau.format(); }
+
     public void renommer(String nom) { this.nom = nom; }
 
     public void changerZone(String zone) { this.zone = zone; }

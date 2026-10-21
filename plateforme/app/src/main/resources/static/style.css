@@ -933,3 +933,8 @@ form.appel .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; transition: none; }
 }
+
+.code-sms { font-size: 1.6rem; letter-spacing: 0.4em; text-align: center; font-variant-numeric: tabular-nums; }
+.changer-numero summary { cursor: pointer; color: var(--vert); white-space: nowrap; }
+.changer-numero form { display: flex; gap: 8px; margin-top: 8px; }
+.changer-numero input { min-width: 150px; }

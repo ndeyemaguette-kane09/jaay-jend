@@ -1,5 +1,6 @@
 package sn.agricol.app.web;
 
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,11 +10,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import sn.agricol.acteurs.Role;
 import sn.agricol.app.inscription.ServiceInscriptions;
+import sn.agricol.app.inscription.ServiceInscriptions.Confirmation;
 import sn.agricol.marche.domaine.LieuConnu;
+import sn.agricol.shared.NumeroTelephone;
 
 @Controller
 @RequestMapping("/inscription")
 public class ControleurInscription {
+
+    static final String NUMERO_A_VERIFIER = "inscription.numero";
 
     public record ChoixMetier(Role role, String titre, String detail) {}
 
@@ -29,7 +34,10 @@ public class ControleurInscription {
     }
 
     @GetMapping
-    public String formulaire(Model modele) {
+    public String formulaire(@RequestParam(value = "trop", required = false) String trop, Model modele) {
+        if (trop != null) {
+            modele.addAttribute("erreur", MessagesSecurite.TROP_DE_DEMANDES);
+        }
         garnir(modele, Role.PRODUCTEUR, "", "", null);
         return "inscription";
     }
@@ -41,10 +49,12 @@ public class ControleurInscription {
                            @RequestParam("zone") LieuConnu zone,
                            @RequestParam("motDePasse") String motDePasse,
                            @RequestParam("confirmation") String confirmation,
-                           Model modele) {
+                           HttpSession session, Model modele) {
         try {
-            serviceInscriptions.inscrire(nom, telephone, role, zone, motDePasse, confirmation);
-            return "redirect:/connexion?inscrit";
+            NumeroTelephone numero = serviceInscriptions.demanderInscription(nom, telephone, role, zone, motDePasse,
+                    confirmation);
+            session.setAttribute(NUMERO_A_VERIFIER, numero.format());
+            return "redirect:/inscription/code";
         } catch (IllegalArgumentException | IllegalStateException e) {
             modele.addAttribute("erreur", messagePour(e));
             garnir(modele, role, nom, telephone, zone);
@@ -52,10 +62,78 @@ public class ControleurInscription {
         }
     }
 
+    @GetMapping("/code")
+    public String saisirCode(@RequestParam(value = "renvoye", required = false) String renvoye,
+                             HttpSession session, Model modele) {
+        NumeroTelephone numero = numeroEnCours(session);
+        if (numero == null) {
+            return "redirect:/inscription";
+        }
+        if (renvoye != null) {
+            modele.addAttribute("information", "Nouveau code envoyé.");
+        }
+        garnirCode(modele, numero);
+        return "inscription-code";
+    }
+
+    @PostMapping("/code")
+    public String verifierCode(@RequestParam("code") String code, HttpSession session, Model modele) {
+        NumeroTelephone numero = numeroEnCours(session);
+        if (numero == null) {
+            return "redirect:/inscription";
+        }
+        try {
+            Confirmation confirmation = serviceInscriptions.confirmerInscription(numero, code);
+            if (confirmation.valide()) {
+                session.removeAttribute(NUMERO_A_VERIFIER);
+                return "redirect:/connexion?inscrit";
+            }
+            String message = MessagesSecurite.pourCode(confirmation);
+            if (confirmation.termine()) {
+                session.removeAttribute(NUMERO_A_VERIFIER);
+                modele.addAttribute("erreur", message);
+                garnir(modele, Role.PRODUCTEUR, "", numero.format(), null);
+                return "inscription";
+            }
+            modele.addAttribute("erreur", message);
+        } catch (IllegalStateException e) {
+            session.removeAttribute(NUMERO_A_VERIFIER);
+            return "redirect:/inscription";
+        }
+        garnirCode(modele, numero);
+        return "inscription-code";
+    }
+
+    @PostMapping("/code/renvoyer")
+    public String renvoyer(HttpSession session, Model modele) {
+        NumeroTelephone numero = numeroEnCours(session);
+        if (numero == null) {
+            return "redirect:/inscription";
+        }
+        if (serviceInscriptions.renvoyerCode(numero)) {
+            return "redirect:/inscription/code?renvoye";
+        }
+        modele.addAttribute("erreur", "Attends une minute avant de demander un nouveau code.");
+        garnirCode(modele, numero);
+        return "inscription-code";
+    }
+
+    private static NumeroTelephone numeroEnCours(HttpSession session) {
+        Object numero = session.getAttribute(NUMERO_A_VERIFIER);
+        return numero == null ? null : NumeroTelephone.de(numero.toString());
+    }
+
+    private static void garnirCode(Model modele, NumeroTelephone numero) {
+        modele.addAttribute("numeroMasque", MessagesSecurite.masquer(numero));
+        modele.addAttribute("actionCode", "/inscription/code");
+        modele.addAttribute("actionRenvoi", "/inscription/code/renvoyer");
+        modele.addAttribute("avecMotDePasse", false);
+    }
+
     private static String messagePour(RuntimeException e) {
         String message = e.getMessage();
         if (message != null && message.startsWith("numero deja enregistre")) {
-            return "Ce numéro a déjà un compte. Connecte-toi, ou contacte l'équipe si tu as oublié ton mot de passe.";
+            return "Ce numéro a déjà un compte. Connecte-toi, ou utilise « Mot de passe oublié ».";
         }
         if (message == null || message.isBlank()) {
             return "Ta demande n'a pas pu être enregistrée.";

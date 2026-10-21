@@ -245,6 +245,9 @@ public class ServiceTransaction {
     @Transactional
     public Offre declarerOffreParRelais(UUID producteurId, Filiere filiere, BigDecimal nombre, Contenant contenant,
                                         BigDecimal poidsContenant, BigDecimal prixParContenant, Qualite qualite) {
+        if (serviceActeurs.parId(producteurId).peutSeConnecter()) {
+            throw new IllegalStateException("cet agriculteur utilise l'application, il déclare lui-même ses offres");
+        }
         return declarerOffrePour(producteurId, filiere, nombre, contenant, poidsContenant, prixParContenant,
                 qualite, LocalDate.now(), "APPEL");
     }

@@ -70,7 +70,8 @@
             <td th:text="${p.nom()}"></td>
             <td th:text="${p.telephone().format()}"></td>
             <td th:text="${p.zone()}"></td>
-            <td>
+            <td th:if="${p.peutSeConnecter()}" colspan="2" class="aide">Utilise l'application</td>
+            <td th:unless="${p.peutSeConnecter()}">
               <form th:action="@{/relais/producteurs/{id}/canal(id=${p.id()})}" method="post" class="en-ligne">
                 <select name="canal" data-envoi-auto aria-label="Canal de contact">
                   <option th:each="c : ${canaux}" th:value="${c}" th:text="${c.libelle()}"
@@ -78,7 +79,7 @@
                 </select>
               </form>
             </td>
-            <td><a th:href="@{/relais/producteurs/{id}/offre(id=${p.id()})}">Saisir une offre</a></td>
+            <td th:unless="${p.peutSeConnecter()}"><a th:href="@{/relais/producteurs/{id}/offre(id=${p.id()})}">Saisir une offre</a></td>
           </tr>
         </tbody>
       </table>
