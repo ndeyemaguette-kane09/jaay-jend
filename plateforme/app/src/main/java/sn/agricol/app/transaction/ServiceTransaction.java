@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import sn.agricol.acteurs.Acteur;
 import sn.agricol.acteurs.CanalContact;
@@ -95,7 +94,7 @@ public class ServiceTransaction {
         return proposition;
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public String repondreParSms(String code, boolean accepte, UUID producteurId) {
         if (accepte) {
             Commande commande = serviceCommande.accepter(code, producteurId);
@@ -289,7 +288,7 @@ public class ServiceTransaction {
         return offre;
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public Offre vendreSurDemandeParSms(UUID producteurId, String codeDemande, Kilogrammes quantite,
                                         BigDecimal prixParKg) {
         Besoin besoin = serviceMarche.besoinParCode(codeDemande);

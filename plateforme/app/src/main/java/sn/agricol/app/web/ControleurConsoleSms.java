@@ -28,7 +28,7 @@ import sn.agricol.shared.NumeroTelephone;
 @RequestMapping("/outils/console-sms")
 public class ControleurConsoleSms {
 
-    private static final Pattern CODE_A_REPONDRE = Pattern.compile("Repondez OUI (\\S+) ou NON");
+    private static final Pattern CODE_A_REPONDRE = Pattern.compile("Reponds OUI (\\S+) ou NON");
     private static final Pattern DEMANDE_A_VENDRE = Pattern.compile("VENDRE (D[A-Z0-9]{4,5})");
     private static final int BOUTONS_DEMANDES = 6;
 

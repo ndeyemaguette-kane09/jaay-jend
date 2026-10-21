@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Test;
 class KilogrammesTest {
 
     @Test
-    @DisplayName("100 sacs de 40 kg font 4 tonnes")
+    @DisplayName("100 sacs de 50 kg font 5 tonnes")
     void convertitDepuisLUniteTerrain() {
-        assertEquals(Kilogrammes.de(4000), Kilogrammes.depuis(new BigDecimal("100"), UniteTerrain.SAC));
+        assertEquals(Kilogrammes.de(5000), Kilogrammes.depuis(new BigDecimal("100"), UniteTerrain.SAC50));
     }
 
     @Test
     void reconvertitVersLUniteTerrain() {
-        assertEquals(0, Kilogrammes.de(3000).en(UniteTerrain.SAC).compareTo(new BigDecimal("75.00")));
+        assertEquals(0, Kilogrammes.de(3000).en(UniteTerrain.SAC50).compareTo(new BigDecimal("60.00")));
     }
 
     @Test

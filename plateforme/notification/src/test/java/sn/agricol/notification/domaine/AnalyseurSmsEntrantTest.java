@@ -17,21 +17,21 @@ class AnalyseurSmsEntrantTest {
     private final AnalyseurSmsEntrant analyseur = new AnalyseurSmsEntrant();
 
     @Test
-    @DisplayName("OFFRE OIGNON 100 SAC 7000 donne 4 tonnes à 175 F/kg")
+    @DisplayName("OFFRE OIGNON 100 SAC50 9000 donne 5 tonnes à 180 F/kg")
     void analyseUneOffre() {
-        CommandeSms commande = analyseur.analyser("OFFRE OIGNON 100 SAC 7000");
+        CommandeSms commande = analyseur.analyser("OFFRE OIGNON 100 SAC50 9000");
 
         CommandeSms.DeclarerOffre offre = assertInstanceOf(CommandeSms.DeclarerOffre.class, commande);
         assertEquals(Filiere.OIGNON, offre.filiere());
-        assertEquals(Kilogrammes.de(4000), offre.quantite());
-        assertEquals(0, offre.prixParKg().compareTo(new BigDecimal("175.00")));
+        assertEquals(Kilogrammes.de(5000), offre.quantite());
+        assertEquals(0, offre.prixParKg().compareTo(new BigDecimal("180.00")));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "offre oignon 100 sac 7000",
-            "  OFFRE   OIGNON   100   SACS   7000  ",
-            "Offre Oignon 100 Sac 7000"})
+            "offre oignon 100 sac50 9000",
+            "  OFFRE   OIGNON   100   SAC50S   9000  ",
+            "Offre Oignon 100 Sac25 5000"})
     @DisplayName("la casse, les espaces et le pluriel ne bloquent pas la lecture")
     void toleranteALaSaisie(String texte) {
         assertInstanceOf(CommandeSms.DeclarerOffre.class, analyseur.analyser(texte));
@@ -79,7 +79,7 @@ class AnalyseurSmsEntrantTest {
     }
 
     @Test
-    @DisplayName("VENDRE D7K2 accepte la demande telle quelle, VENDRE D7K2 10 SAC 8000 propose ses conditions")
+    @DisplayName("VENDRE D7K2 accepte la demande telle quelle, VENDRE D7K2 10 SAC50 10000 propose ses conditions")
     void analyseLaVenteSurDemande() {
         CommandeSms.VendreSurDemande telleQuelle = assertInstanceOf(CommandeSms.VendreSurDemande.class,
                 analyseur.analyser("vendre d7k2"));
@@ -87,19 +87,28 @@ class AnalyseurSmsEntrantTest {
         assertTrue(telleQuelle.auxConditionsDeLAcheteur());
 
         CommandeSms.VendreSurDemande contre = assertInstanceOf(CommandeSms.VendreSurDemande.class,
-                analyseur.analyser("VENDRE D7K2 10 SAC 8000"));
-        assertEquals(Kilogrammes.de(400), contre.quantite());
+                analyseur.analyser("VENDRE D7K2 10 SAC50 10000"));
+        assertEquals(Kilogrammes.de(500), contre.quantite());
         assertEquals(0, new BigDecimal("200").compareTo(contre.prixParKg()));
 
         assertInstanceOf(CommandeSms.NonComprise.class, analyseur.analyser("VENDRE D7K2 10"));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"bonjour", "OFFRE OIGNON 100", "OFFRE MANGUE 10 SAC 5000", "   ", "OUI"})
+    @ValueSource(strings = {"bonjour", "OFFRE OIGNON 100", "OFFRE MANGUE 10 SAC50 5000", "   ", "OUI"})
     @DisplayName("un message hors format renvoie une incompréhension explicable, jamais une exception")
     void expliqueCeQuiNaPasEteCompris(String texte) {
         CommandeSms.NonComprise resultat =
                 assertInstanceOf(CommandeSms.NonComprise.class, analyseur.analyser(texte));
         assertTrue(resultat.explication() != null && !resultat.explication().isBlank());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"OFFRE OIGNON 100 SAC 7000", "OFFRE TOMATE 20 CAISSES 6000", "VENDRE D7K2 10 CARTON 3000"})
+    @DisplayName("un contenant sans poids est refusé avec la façon de l'écrire, jamais converti à un poids supposé")
+    void refuseUnContenantSansPoids(String texte) {
+        CommandeSms.NonComprise resultat =
+                assertInstanceOf(CommandeSms.NonComprise.class, analyseur.analyser(texte));
+        assertTrue(resultat.explication().contains("SAC50"));
     }
 }

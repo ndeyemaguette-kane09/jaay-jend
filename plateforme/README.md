@@ -73,7 +73,9 @@ NON <code>
 AIDE
 ```
 
-Exemple : `OFFRE OIGNON 100 SAC 7000` donne 100 sacs de 40 kg à 7 000 F le sac.
+Unités : `KG`, `TONNE`, `SAC25`, `SAC50`, `SAC100`. Un sac, une caisse ou un carton sans poids est refusé.
+
+Exemple : `OFFRE OIGNON 100 SAC50 9000` donne 100 sacs de 50 kg à 9 000 F le sac.
 
 Tester sans téléphone :
 
@@ -95,7 +97,7 @@ Sans fichier `telephone.env`, les SMS restent dans le simulateur.
 
 ## Règles de gestion
 
-- Les quantités sont stockées en kg. Sac : 40 kg par défaut, sac de 25 ou 50 kg, caisse 25 kg, charrette 500 kg, tonne.
+- Les quantités sont stockées en kg. Aucun contenant n'a de poids supposé : sur le web on saisit le poids du sac, de la caisse ou du carton, par SMS on écrit `SAC25`, `SAC50`, `SAC100`, `KG` ou `TONNE`.
 - Score de correspondance sur 100 : prix 30, distance 25, période 20, quantité 15, fiabilité 10.
 - Le paiement se fait au prorata du poids en bon état.
 - L'acheteur peut contester pendant 2 h après la réception. Sans contestation, la commande est terminée et le paiement libéré.
@@ -103,7 +105,8 @@ Sans fichier `telephone.env`, les SMS restent dans le simulateur.
 - L'annulation est libre jusqu'à l'affectation du transport, ensuite elle coûte 10 points de fiabilité à l'agriculteur.
 - Fiabilité : 70 % historique, 30 % dernière livraison, 50 au départ.
 - Photos et signature sont obligatoires pour déclarer une livraison.
-- Un SMS fait au plus 160 caractères.
+- Un SMS fait au plus 160 caractères, en alphabet GSM : les caractères comme ë, ç ou … sont remplacés avant l'envoi.
+- Tout SMS reçu d'un numéro valide obtient une réponse, même si l'action est refusée.
 
 ## Sécurité
 

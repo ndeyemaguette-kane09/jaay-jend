@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -166,6 +167,11 @@ public class ServiceActeurs {
     public Acteur parId(UUID acteurId) {
         return depot.findById(acteurId)
                 .orElseThrow(() -> new IllegalStateException("acteur inconnu : " + acteurId));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Acteur> chercherParTelephone(NumeroTelephone telephone) {
+        return depot.findByTelephone(telephone.format());
     }
 
     @Transactional(readOnly = true)

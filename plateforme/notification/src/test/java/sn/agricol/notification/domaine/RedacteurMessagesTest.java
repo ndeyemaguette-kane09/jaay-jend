@@ -20,7 +20,7 @@ class RedacteurMessagesTest {
         assertTrue(redacteur.aide().length() <= RedacteurMessages.LONGUEUR_MAXIMALE);
         assertTrue(redacteur.incomprehension("unite inconnue : brouette").length()
                 <= RedacteurMessages.LONGUEUR_MAXIMALE);
-        assertTrue(redacteur.confirmationOffre(Filiere.OIGNON, Kilogrammes.de(4000), UniteTerrain.SAC).length()
+        assertTrue(redacteur.confirmationOffre(Filiere.OIGNON, Kilogrammes.de(4000), UniteTerrain.SAC50).length()
                 <= RedacteurMessages.LONGUEUR_MAXIMALE);
     }
 
@@ -66,7 +66,7 @@ class RedacteurMessagesTest {
     @Test
     void laPropositionPorteLeCodeDeReponse() {
         String message = redacteur.propositionAuProducteur("A42", Filiere.OIGNON, Kilogrammes.de(3000),
-                UniteTerrain.SAC, Fcfa.de(525000), "Marché Thiaroye");
+                UniteTerrain.SAC50, Fcfa.de(525000), "Marché Thiaroye");
         assertTrue(message.contains("A42"));
         assertTrue(message.length() <= RedacteurMessages.LONGUEUR_MAXIMALE);
     }

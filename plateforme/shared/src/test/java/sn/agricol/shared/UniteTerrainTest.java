@@ -10,9 +10,15 @@ import org.junit.jupiter.params.provider.CsvSource;
 class UniteTerrainTest {
 
     @ParameterizedTest
-    @CsvSource({"SAC,SAC", "sacs,SAC", "Caisse,CAISSE", "caisses,CAISSE", "kilo,KG", "TONNE,TONNE", "sac25,SAC25", "Sac50,SAC50"})
+    @CsvSource({"kilo,KG", "kgs,KG", "TONNE,TONNE", "tonnes,TONNE", "sac25,SAC25", "Sac50,SAC50", "SAC100,SAC100", "sac50s,SAC50"})
     void accepteLesEcrituresDuTerrain(String saisie, UniteTerrain attendue) {
         assertEquals(attendue, UniteTerrain.depuisSaisie(saisie));
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"sac", "sacs", "caisse", "carton", "tonneaux", "charrette"})
+    void refuseUnContenantSansPoids(String saisie) {
+        assertThrows(IllegalArgumentException.class, () -> UniteTerrain.depuisSaisie(saisie));
     }
 
     @Test

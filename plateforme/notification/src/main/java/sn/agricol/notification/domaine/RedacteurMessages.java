@@ -9,11 +9,11 @@ import sn.agricol.shared.UniteTerrain;
 
 public class RedacteurMessages {
 
-    public static final int LONGUEUR_MAXIMALE = 160;
+    public static final int LONGUEUR_MAXIMALE = TexteSms.LONGUEUR_MAXIMALE;
 
     public String aide() {
         return tronquer("Commandes : OFFRE <produit> <qte> <unite> <prix> / DEMANDES [produit] / "
-                + "VENDRE <code> / OUI <code> / NON <code>. Ex : OFFRE OIGNON 100 SAC 7000");
+                + "VENDRE <code> / OUI <code> / NON <code>. Ex : OFFRE OIGNON 100 SAC50 9000");
     }
 
     public static final int DEMANDES_PAR_ENVOI = 5;
@@ -55,22 +55,30 @@ public class RedacteurMessages {
         BigDecimal enUnite = quantite.en(unite);
         return tronquer("Demande " + code + " : " + enUnite.stripTrailingZeros().toPlainString()
                 + " " + unite.libelle() + " de " + filiere.libelle() + " pour " + prixTotal
-                + " a " + lieu + ". Repondez OUI " + code + " ou NON " + code + ".");
+                + " a " + lieu + ". Reponds OUI " + code + " ou NON " + code + ".");
     }
 
     public String confirmationOffre(Filiere filiere, Kilogrammes quantite, UniteTerrain unite) {
         return tronquer("Offre enregistree : " + quantite.en(unite).stripTrailingZeros().toPlainString()
                 + " " + unite.libelle() + " de " + filiere.libelle()
-                + ". Vous serez alerte des qu'un acheteur correspond.");
+                + ". Tu seras prevenu des qu'un acheteur correspond.");
+    }
+
+    public String numeroInconnu() {
+        return tronquer("Ce numero n'est pas inscrit sur Jaay-Jend. Inscris-toi sur le site ou passe par "
+                + "l'agent relais de ta zone.");
+    }
+
+    public String refus(String raison) {
+        return tronquer("Impossible : " + (raison == null || raison.isBlank() ? "demande refusee" : raison)
+                + ". Envoie AIDE pour les commandes.");
     }
 
     public String incomprehension(String explication) {
-        return tronquer("Message non compris (" + explication + "). Envoyez AIDE pour la liste des commandes.");
+        return tronquer("Message non compris (" + explication + "). Envoie AIDE pour la liste des commandes.");
     }
 
     private String tronquer(String message) {
-        return message.length() <= LONGUEUR_MAXIMALE
-                ? message
-                : message.substring(0, LONGUEUR_MAXIMALE - 1) + "…";
+        return TexteSms.preparer(message);
     }
 }

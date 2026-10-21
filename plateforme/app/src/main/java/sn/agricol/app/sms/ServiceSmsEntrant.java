@@ -5,8 +5,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import sn.agricol.acteurs.Acteur;
 import sn.agricol.acteurs.Role;
 import sn.agricol.acteurs.ServiceActeurs;
@@ -20,12 +23,14 @@ import sn.agricol.notification.domaine.CommandeSms;
 import sn.agricol.notification.domaine.PasserelleSms;
 import sn.agricol.notification.domaine.RedacteurMessages;
 import sn.agricol.shared.Fcfa;
+import sn.agricol.shared.NumeroTelephone;
 import sn.agricol.shared.Qualite;
 import sn.agricol.shared.UniteTerrain;
 
 @Service
 public class ServiceSmsEntrant {
 
+    private static final Logger JOURNAL = LoggerFactory.getLogger(ServiceSmsEntrant.class);
     private static final DateTimeFormatter JOUR_MOIS = DateTimeFormatter.ofPattern("dd/MM");
 
     private final AnalyseurSmsEntrant analyseur;
@@ -34,28 +39,49 @@ public class ServiceSmsEntrant {
     private final ServiceActeurs serviceActeurs;
     private final ServiceMarche serviceMarche;
     private final ServiceTransaction serviceTransaction;
+    private final TransactionTemplate transaction;
 
     public ServiceSmsEntrant(AnalyseurSmsEntrant analyseur, RedacteurMessages redacteur,
                              PasserelleSms passerelle, ServiceActeurs serviceActeurs,
-                             ServiceMarche serviceMarche, ServiceTransaction serviceTransaction) {
+                             ServiceMarche serviceMarche, ServiceTransaction serviceTransaction,
+                             PlatformTransactionManager gestionnaireTransactions) {
         this.analyseur = analyseur;
         this.redacteur = redacteur;
         this.passerelle = passerelle;
         this.serviceActeurs = serviceActeurs;
         this.serviceMarche = serviceMarche;
         this.serviceTransaction = serviceTransaction;
+        this.transaction = new TransactionTemplate(gestionnaireTransactions);
     }
 
-    @Transactional
+    /**
+     * Tout SMS reçu d'un numéro valide obtient une réponse. Si l'action échoue, elle est annulée seule
+     * et l'explication part quand même, dans sa propre transaction.
+     */
     public String traiter(String expediteur, String texte) {
-        Acteur acteur = serviceActeurs.parTelephone(expediteur);
-        CommandeSms commande = analyseur.analyser(texte);
-
-        List<String> reponses = repondreA(acteur, commande);
-
-        for (String reponse : reponses) {
-            passerelle.envoyer(acteur.telephone(), reponse);
+        NumeroTelephone numero = NumeroTelephone.de(expediteur);
+        Optional<Acteur> acteur = serviceActeurs.chercherParTelephone(numero);
+        if (acteur.isEmpty()) {
+            return repondre(numero, List.of(redacteur.numeroInconnu()));
         }
+        CommandeSms commande = analyseur.analyser(texte);
+        List<String> reponses;
+        try {
+            reponses = transaction.execute(etat -> {
+                List<String> calculees = repondreA(acteur.get(), commande);
+                calculees.forEach(reponse -> passerelle.envoyer(numero, reponse));
+                return calculees;
+            });
+        } catch (RuntimeException e) {
+            JOURNAL.info("SMS de {}**** refusé : {}", numero.format().substring(0, numero.format().length() - 4),
+                    e.getMessage());
+            return repondre(numero, List.of(redacteur.refus(e.getMessage())));
+        }
+        return String.join("\n", reponses);
+    }
+
+    private String repondre(NumeroTelephone numero, List<String> reponses) {
+        transaction.executeWithoutResult(etat -> reponses.forEach(reponse -> passerelle.envoyer(numero, reponse)));
         return String.join("\n", reponses);
     }
 
@@ -87,12 +113,7 @@ public class ServiceSmsEntrant {
         }
         if (commande instanceof CommandeSms.Repondre reponse) {
             exigerProducteur(acteur);
-            try {
-                return serviceTransaction.repondreParSms(reponse.codeProposition(), reponse.accepte(),
-                        acteur.id());
-            } catch (IllegalArgumentException | IllegalStateException e) {
-                return "Impossible : " + e.getMessage();
-            }
+            return serviceTransaction.repondreParSms(reponse.codeProposition(), reponse.accepte(), acteur.id());
         }
         return "Consultation des prix non encore ouverte.";
     }
@@ -114,19 +135,15 @@ public class ServiceSmsEntrant {
     }
 
     private String vendre(Acteur producteur, CommandeSms.VendreSurDemande vente) {
-        try {
-            Offre offre = serviceTransaction.vendreSurDemandeParSms(producteur.id(), vente.codeDemande(),
-                    vente.quantite(), vente.prixParKg());
-            return redacteur.reponseADemande(vente.codeDemande(), offre.filiere(), offre.quantiteDisponible(),
-                    offre.prixDemandeParKg());
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            return "Impossible : " + e.getMessage();
-        }
+        Offre offre = serviceTransaction.vendreSurDemandeParSms(producteur.id(), vente.codeDemande(),
+                vente.quantite(), vente.prixParKg());
+        return redacteur.reponseADemande(vente.codeDemande(), offre.filiere(), offre.quantiteDisponible(),
+                offre.prixDemandeParKg());
     }
 
     private void exigerProducteur(Acteur acteur) {
         if (acteur.role() != Role.PRODUCTEUR) {
-            throw new IllegalStateException("ce service SMS est réservé aux producteurs");
+            throw new IllegalStateException("ce service SMS est reserve aux agriculteurs");
         }
     }
 
