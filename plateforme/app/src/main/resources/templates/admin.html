@@ -6,12 +6,56 @@
   <h1>Supervision</h1>
   <p class="chapeau">Tu confies les commandes aux transporteurs et tu tranches les litiges. Le détail complet d'une commande, avec prix et preuves, ne s'ouvre qu'en cas de contestation.</p>
 
-  <p class="prochaine" th:if="${inscriptionsEnAttente > 0}">
-    <strong th:text="${inscriptionsEnAttente} + (${inscriptionsEnAttente > 1} ? ' inscriptions attendent' : ' inscription attend')"></strong>
-    ta validation. <a th:href="@{/admin/inscriptions}">Les voir</a>
-  </p>
+  <div class="tableau-bord">
+    <a class="compteur" href="#a-repartir" th:classappend="${aRepartir.isEmpty()} ? 'calme' : 'a-faire'">
+      <span class="nombre" th:text="${aRepartir.size()}">0</span>
+      <span class="quoi">À répartir</span>
+      <span class="detail">commandes sans transporteur</span>
+    </a>
+    <a class="compteur" href="#litiges" th:classappend="${litiges.isEmpty()} ? 'calme' : 'urgent'">
+      <span class="nombre" th:text="${litiges.size()}">0</span>
+      <span class="quoi" th:text="${litiges.size() > 1} ? 'Litiges' : 'Litige'">Litige</span>
+      <span class="detail">à trancher</span>
+    </a>
+    <a class="compteur" th:href="@{/admin/inscriptions}" th:classappend="${inscriptionsEnAttente > 0} ? 'a-faire' : 'calme'">
+      <span class="nombre" th:text="${inscriptionsEnAttente}">0</span>
+      <span class="quoi" th:text="${inscriptionsEnAttente > 1} ? 'Inscriptions' : 'Inscription'">Inscription</span>
+      <span class="detail">en attente de validation</span>
+    </a>
+    <div class="compteur" th:classappend="${enTransport.isEmpty()} ? 'calme'">
+      <span class="nombre" th:text="${enTransport.size()}">0</span>
+      <span class="quoi">Sur la route</span>
+      <span class="detail">transports en cours</span>
+    </div>
+  </div>
 
-  <section>
+  <section th:unless="${toutes.isEmpty()}"
+           th:with="total=${toutes.size()},
+                    enCours=${toutes.?[commande().statut().name() == 'CONFIRMEE' or commande().statut().name() == 'TRANSPORT_AFFECTE'].size()},
+                    aVerifier=${toutes.?[commande().statut().name() == 'LIVREE' or commande().statut().name() == 'RECEPTION_CONSTATEE'].size()},
+                    enLitige=${litiges.size()},
+                    terminees=${toutes.?[commande().statut().name() == 'SOLDEE'].size()},
+                    annulees=${toutes.?[commande().statut().name() == 'ANNULEE'].size()}">
+    <h2 th:text="${total} + (${total > 1} ? ' commandes au total' : ' commande au total')">Commandes</h2>
+    <svg class="repartition" viewBox="0 0 100 10" preserveAspectRatio="none" role="img"
+         th:aria-label="${enCours} + ' en cours, ' + ${aVerifier} + ' à vérifier, ' + ${enLitige} + ' en litige, ' + ${terminees} + ' terminées, ' + ${annulees} + ' annulées'"
+         th:with="x1=${enCours * 100.0 / total}, x2=${(enCours + aVerifier) * 100.0 / total}, x3=${(enCours + aVerifier + enLitige) * 100.0 / total}, x4=${(enCours + aVerifier + enLitige + terminees) * 100.0 / total}">
+      <rect x="0" y="0" height="10" class="teinte-cours" th:width="${x1}"/>
+      <rect y="0" height="10" class="teinte-verifier" th:x="${x1}" th:width="${x2 - x1}"/>
+      <rect y="0" height="10" class="teinte-litige" th:x="${x2}" th:width="${x3 - x2}"/>
+      <rect y="0" height="10" class="teinte-terminee" th:x="${x3}" th:width="${x4 - x3}"/>
+      <rect y="0" height="10" class="teinte-annulee" th:x="${x4}" th:width="${100 - x4}"/>
+    </svg>
+    <ul class="legende-repartition">
+      <li class="teinte-cours" th:text="${enCours} + ' en cours'"></li>
+      <li class="teinte-verifier" th:text="${aVerifier} + ' à vérifier'"></li>
+      <li class="teinte-litige" th:text="${enLitige} + ' en litige'"></li>
+      <li class="teinte-terminee" th:text="${terminees} + (${terminees > 1} ? ' terminées' : ' terminée')"></li>
+      <li class="teinte-annulee" th:text="${annulees} + (${annulees > 1} ? ' annulées' : ' annulée')"></li>
+    </ul>
+  </section>
+
+  <section id="a-repartir">
     <h2>Commandes à répartir</h2>
     <p class="vide" th:if="${aRepartir.isEmpty()}">Toutes les commandes confirmées ont un transporteur.</p>
     <div class="tableau" th:unless="${aRepartir.isEmpty()}">
@@ -29,7 +73,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="litiges">
     <h2>Litiges à arbitrer</h2>
     <p class="vide" th:if="${litiges.isEmpty()}">Aucun litige en cours.</p>
     <div class="tableau" th:unless="${litiges.isEmpty()}">

@@ -9,3 +9,5 @@ target/
 *.log
 donnees/
 telephone.env
+GUIDE-LOCAL.md
+GUIDE-LOCAL.pdf
